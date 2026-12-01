@@ -1,6 +1,7 @@
 """Render an original low-poly 3D short in headless Blender."""
 import bpy
 import math
+import json
 from mathutils import Vector
 from pathlib import Path
 
@@ -73,8 +74,10 @@ for x in (-2.22,-1.78):
     bpy.context.object.data.materials.append(blue)
 cube("Glasses bridge",(-2,-.535,2.13),(.16,.045,.045),blue,.02)
 ico("Nose",(-2,-.54,1.99),(.08,.08,.13),skin,1)
+human_arms=[]
 for x,ang in ((-2.62,-.22),(-1.38,.22)):
     arm=cube("Human arm",(x,-.02,1.05),(.28,.42,1.0),hoodie,.12); arm.rotation_euler[1]=ang
+    human_arms.append(arm)
 for x in (-2.25,-1.75):
     cube("Leg",(x,0,.18),(.34,.42,.65),pants,.08)
     cube("Shoe",(x,-.16,-.08),(.4,.62,.2),blue,.08)
@@ -89,8 +92,10 @@ ico("Chest emblem",(2,-.34,1.1),(.19,.035,.19),white,2)
 for x in (1.72,2.28):
     cyl("Robot leg",(x,0,.25),.14,.55,navy,8)
     cube("Robot foot",(x,-.12,-.03),(.35,.45,.18),blue,.06)
+robot_arms=[]
 for x in (1.42,2.58):
-    cyl("Robot arm",(x,0,1.1),.13,.7,navy,8,rotation=(0,math.pi/2,0))
+    arm=cyl("Robot arm",(x,0,1.1),.13,.7,navy,8,rotation=(0,math.pi/2,0))
+    robot_arms.append(arm)
 
 # Monitor with original code demonstration
 cube("Monitor stand",(0,1.35,.65),(.22,.24,.85),blue,.06)
@@ -127,22 +132,45 @@ def key_cam(frame,loc,aim,lens):
     cam.location=loc; cam.keyframe_insert(data_path="location",frame=frame)
     target.location=aim; target.keyframe_insert(data_path="location",frame=frame)
     cam.data.lens=lens; cam.data.keyframe_insert(data_path="lens",frame=frame)
+timing=json.loads(Path("/tmp/automation-lab-pilot/timing.json").read_text(encoding="utf-8"))
+duration_frames=int(timing["frames"])
+def at(seconds):
+    return max(1,int(round(seconds*scene_fps)))
+scene_fps=int(timing["fps"])
+# Establishing shot, protagonist reaction, robot boast, spreadsheet reveal, lesson, closing.
+duration=duration_frames/scene_fps
 key_cam(1,(0,-13,5),(0,0,1.55),48)
-key_cam(75,(-2.4,-8.5,3),(-2,0,2),58)
-key_cam(150,(0,-7.8,3),(0,1.1,1.7),55)
-key_cam(225,(2.1,-7.5,3),(2,0,1.9),60)
-key_cam(300,(0,-11,4.1),(0,0,1.5),48)
-key_cam(450,(-.8,-9,3.4),(0,0,1.6),52)
-for frame,angle in ((1,0),(42,.09),(75,0),(150,0),(225,0),(300,0),(360,-.08),(450,0)):
-    human_head.rotation_euler[2]=angle; human_head.keyframe_insert(data_path="rotation_euler",frame=frame)
-for frame,z in ((1,2.12),(40,2.2),(80,2.12),(150,2.12),(225,2.12),(280,2.2),(340,2.12),(450,2.12)):
-    robot_head.location.z=z; robot_head.keyframe_insert(data_path="location",frame=frame)
+key_cam(at(duration*.16),(-3.4,-7.6,3.0),(-2,0,2.0),62)
+key_cam(at(duration*.31),(3.0,-7.6,3.0),(2,0,1.95),64)
+key_cam(at(duration*.47),(0,-6.8,2.8),(0,1.25,1.8),68)
+key_cam(at(duration*.68),(-1.0,-9.0,3.7),(-.5,0,1.8),55)
+key_cam(at(duration*.84),(2.5,-8.0,3.0),(2,0,1.95),60)
+key_cam(duration_frames,(0,-12,4.5),(0,0,1.5),50)
+for frame,angle in ((1,0),(at(duration*.12),.14),(at(duration*.22),-.10),
+                     (at(duration*.40),0),(duration_frames,0)):
+    human_head.rotation_euler[2]=angle
+    human_head.keyframe_insert(data_path="rotation_euler",frame=frame)
+for frame,z in ((1,2.12),(at(duration*.30),2.22),(at(duration*.38),2.10),
+                (at(duration*.52),2.12),(at(duration*.78),2.20),(duration_frames,2.12)):
+    robot_head.location.z=z
+    robot_head.keyframe_insert(data_path="location",frame=frame)
+for arm in human_arms:
+    base=arm.rotation_euler[1]
+    for frame,delta in ((1,0),(at(duration*.12),-.18),(at(duration*.23),.10),
+                        (at(duration*.40),-.05),(duration_frames,0)):
+        arm.rotation_euler[1]=base+delta
+        arm.keyframe_insert(data_path="rotation_euler",frame=frame)
+for arm in robot_arms:
+    for frame,angle in ((1,0),(at(duration*.30),.35),(at(duration*.38),-.25),
+                        (at(duration*.55),.22),(duration_frames,0)):
+        arm.rotation_euler[2]=angle
+        arm.keyframe_insert(data_path="rotation_euler",frame=frame)
 
 scene=bpy.context.scene
 scene.render.engine="BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {i.identifier for i in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items} else "BLENDER_EEVEE"
 if hasattr(scene,"eevee"): scene.eevee.taa_render_samples=16
 scene.render.resolution_x=512; scene.render.resolution_y=910; scene.render.resolution_percentage=100
-scene.render.fps=15; scene.frame_start=1; scene.frame_end=450
+scene.render.fps=scene_fps; scene.frame_start=1; scene.frame_end=duration_frames
 scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGB"
 scene.view_settings.view_transform="Standard"
 scene.render.filepath=str(OUT/"frame_")
