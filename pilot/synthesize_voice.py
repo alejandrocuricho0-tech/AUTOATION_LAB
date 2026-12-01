@@ -5,7 +5,9 @@ import subprocess
 from pathlib import Path
 import textwrap
 
-import edge_tts
+import numpy as np
+import soundfile as sf
+from kokoro import KPipeline
 
 ROOT=Path("/tmp/automation-lab-pilot")
 ROOT.mkdir(parents=True,exist_ok=True)
@@ -46,18 +48,18 @@ async def synthesize() -> None:
         if speaker not in voices:
             raise ValueError(f"Unknown voice role: {speaker}")
         voice=voices[speaker]
-        mp3=ROOT/f"dialogue_{index:02d}.mp3"
         wav=ROOT/f"dialogue_{index:02d}.wav"
-        speech=edge_tts.Communicate(
-            text=line["text"],
+        generated=list(pipeline(
+            line["text"],
             voice=voice["name"],
-            rate=voice.get("rate","+0%"),
-            pitch=voice.get("pitch","+0Hz"),
-        )
-        await speech.save(str(mp3))
-        # Normalize every clip so FFmpeg can concatenate without codec mismatches.
-        run(["ffmpeg","-y","-i",str(mp3),"-ar","44100","-ac","2",
-             "-c:a","pcm_s16le",str(wav)])
+            speed=float(voice.get("speed",1.0)),
+            split_pattern=r"\\n+"
+        ))
+        chunks=[np.asarray(item[2],dtype=np.float32).reshape(-1) for item in generated if item[2] is not None]
+        if not chunks:
+            raise RuntimeError(f"Kokoro returned no speech for dialogue line {index}")
+        samples=np.concatenate(chunks)
+        sf.write(str(wav),samples,24000,subtype="PCM_16")
         duration=probe_duration(wav)
         cues.append({
             "index":index,"speaker":speaker,"text":line["text"],
