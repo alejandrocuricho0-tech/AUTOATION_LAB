@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Panel educativo de mercado cripto con datos públicos de Binance, indicadores y paper trading.">
+  <title>Binance PaperLab | Market intelligence</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Binance PaperLab inicio">
+      <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+      <span class="brand-copy"><strong>Paper<span>Lab</span></strong><small>MARKET INTELLIGENCE</small></span>
+    </a>
+    <div class="topbar-right">
+      <span id="connectionPill" class="connection-pill is-connecting"><i></i><span id="connectionText">Conectando</span></span>
+      <span class="live-clock" id="localClock">--:--:--</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro-row">
+      <div>
+        <p class="eyebrow">LABORATORIO DE MERCADO <span class="eyebrow-dot"></span> DATOS PÚBLICOS</p>
+        <h1>Lee el mercado.<br><em>Prueba antes de arriesgar.</em></h1>
+        <p class="intro-copy">Un espacio para estudiar precio, tendencia y riesgo con datos de mercado en directo.</p>
+      </div>
+      <div class="market-status-card">
+        <span class="status-orbit"><i></i></span>
+        <div><strong>Mercado spot</strong><small>Fuente: Binance Public API</small></div>
+      </div>
+    </section>
+
+    <div class="safety-note"><span class="shield-icon">◇</span><p><strong>Modo educativo.</strong> Solo lectura de mercado y simulaciones con saldo ficticio. No conecta tu cuenta, no envía órdenes y no garantiza resultados.</p></div>
+
+    <section class="market-toolbar panel">
+      <div class="field-group">
+        <label for="symbolSelect">ACTIVO</label>
+        <select id="symbolSelect">
+          <option value="BTCUSDT">BTC <span> / USDT</span></option>
+          <option value="ETHUSDT">ETH / USDT</option>
+          <option value="BNBUSDT">BNB / USDT</option>
+          <option value="SOLUSDT">SOL / USDT</option>
+          <option value="XRPUSDT">XRP / USDT</option>
+          <option value="DOGEUSDT">DOGE / USDT</option>
+        </select>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="field-group timeframe-group">
+        <label>INTERVALO</label>
+        <div class="segmented" id="intervalOptions" role="group" aria-label="Intervalo de velas">
+          <button type="button" data-interval="1m">1m</button>
+          <button type="button" data-interval="5m" class="active">5m</button>
+          <button type="button" data-interval="15m">15m</button>
+          <button type="button" data-interval="1h">1h</button>
+          <button type="button" data-interval="4h">4h</button>
+          <button type="button" data-interval="1d">1D</button>
+        </div>
+      </div>
+      <button id="refreshButton" class="icon-button" type="button" aria-label="Actualizar datos" title="Actualizar datos">↻</button>
+    </section>
+
+    <section class="asset-heading">
+      <div class="asset-title">
+        <div class="coin-icon" id="coinIcon">₿</div>
+        <div><div class="asset-name"><h2 id="assetName">Bitcoin</h2><span id="assetPair">BTC / USDT</span></div><p id="assetSubline">Precio spot en USDT</p></div>
+      </div>
+      <div class="price-block">
+        <div class="current-price" id="currentPrice">Cargando…</div>
+        <div class="price-change" id="priceChange">—</div>
+      </div>
+    </section>
+
+    <section class="metric-grid">
+      <article class="metric-card"><span>Máximo 24 h</span><strong id="high24">$—</strong><small>Máximo del día móvil</small></article>
+      <article class="metric-card"><span>Mínimo 24 h</span><strong id="low24">$—</strong><small>Mínimo del día móvil</small></article>
+      <article class="metric-card"><span>Volumen 24 h</span><strong id="volume24">—</strong><small>Volumen cotizado en USDT</small></article>
+      <article class="metric-card"><span>Última actualización</span><strong id="lastUpdated">—</strong><small id="dataSource">Esperando datos</small></article>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel chart-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">EVOLUCIÓN DEL PRECIO</p><h3>Gráfico de mercado</h3></div>
+          <div class="chart-legend"><span><i class="legend-price"></i>Precio</span><span><i class="legend-ema20"></i>EMA 20</span><span><i class="legend-ema50"></i>EMA 50</span></div>
+        </div>
+        <div class="chart-wrap"><canvas id="priceChart" aria-label="Gráfico de precio y medias móviles"></canvas><div id="chartLoading" class="chart-loading">Cargando velas de mercado…</div></div>
+        <div class="chart-foot"><span><i class="pulse-dot"></i> Actualización en vivo cuando la conexión está activa</span><span id="candleCount">— velas</span></div>
+      </article>
+
+      <aside class="panel analysis-panel">
+        <div class="panel-heading"><div><p class="eyebrow">LECTURA TÉCNICA</p><h3>Contexto del mercado</h3></div><span class="info-mark" title="Indicadores descriptivos; no son señales de compra o venta.">i</span></div>
+        <div id="trendCard" class="trend-card trend-neutral"><div class="trend-label"><span class="trend-indicator"></span><span id="trendLabel">Calculando contexto</span></div><strong id="trendTitle">Esperando datos</strong><p id="trendDescription">Los indicadores aparecerán al recibir suficientes velas.</p></div>
+        <div class="indicator-list">
+          <div class="indicator-row"><div><span>RSI (14)</span><small>Fuerza relativa</small></div><strong id="rsiValue">—</strong><span id="rsiState" class="state-chip">—</span></div>
+          <div class="indicator-row"><div><span>EMA (20)</span><small>Media exponencial</small></div><strong id="ema20Value">—</strong></div>
+          <div class="indicator-row"><div><span>EMA (50)</span><small>Media exponencial</small></div><strong id="ema50Value">—</strong></div>
+          <div class="indicator-row"><div><span>ATR (14)</span><small>Rango medio, % del precio</small></div><strong id="atrValue">—</strong></div>
+        </div>
+        <p class="panel-disclaimer">Los indicadores describen datos pasados y pueden cambiar rápidamente. No predicen el próximo movimiento.</p>
+      </aside>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel backtest-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">PRUEBA HISTÓRICA</p><h3>Backtest EMA 20 / 50</h3><p class="section-subtitle">Simula cruces usando velas históricas, comisiones y deslizamiento estimados.</p></div>
+          <span class="lab-tag">SIMULACIÓN</span>
+        </div>
+        <div class="backtest-controls">
+          <label class="input-wrap"><span>Capital inicial ficticio</span><div><b>$</b><input id="backtestCapital" type="number" min="100" max="1000000" step="100" value="1000" inputmode="decimal"></div></label>
+          <button id="runBacktest" class="primary-button" type="button">Ejecutar backtest <span>↗</span></button>
+        </div>
+        <div id="backtestResults" class="backtest-results empty-results"><div class="empty-icon">⌁</div><p>Ejecuta la prueba para ver rendimiento, operaciones y caída máxima histórica.</p></div>
+        <p class="small-note">Modelo educativo: compra/venta simulada al abrir la vela siguiente al cruce; comisión 0,10% y deslizamiento supuesto 0,05% por lado. El pasado no garantiza resultados futuros.</p>
+      </article>
+
+      <article class="panel paper-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">CARTERA DE PRÁCTICA</p><h3>Paper trading</h3><p class="section-subtitle">Opera con dinero virtual, nunca con fondos reales.</p></div>
+          <span class="lab-tag lab-tag-purple">VIRTUAL</span>
+        </div>
+        <div class="wallet-balance"><span>Valor estimado de cartera</span><strong id="walletTotal">$1,000.00</strong><small id="walletPnl">Resultado: $0.00 (0,00%)</small></div>
+        <div class="wallet-stats"><div><span>Saldo USDT</span><strong id="walletCash">$1,000.00</strong></div><div><span>Activo simulado</span><strong id="walletAsset">0.000000</strong></div></div>
+        <label class="input-wrap paper-amount"><span>Importe para simular compra (USDT)</span><div><b>$</b><input id="paperAmount" type="number" min="5" step="5" value="100" inputmode="decimal"></div></label>
+        <div class="paper-actions"><button id="paperBuy" class="primary-button" type="button">Simular compra</button><button id="paperSell" class="secondary-button" type="button">Vender posición</button></div>
+        <div class="wallet-footer"><span id="paperStatus" role="status">Comisión simulada: 0,10%</span><button id="resetWallet" class="text-button" type="button">Reiniciar cartera</button></div>
+        <div class="trade-history"><div class="history-title"><strong>Últimas operaciones</strong><span id="tradeCount">0</span></div><div id="tradeList" class="trade-list"><p class="history-empty">Todavía no hay operaciones simuladas.</p></div></div>
+      </article>
+    </section>
+
+    <section class="panel alert-panel">
+      <div class="alert-copy"><div class="alert-icon">⌁</div><div><p class="eyebrow">SEGUIMIENTO</p><h3>Alertas de precio</h3><p class="section-subtitle">Crea avisos que se activan mientras este panel permanezca abierto.</p></div></div>
+      <form id="alertForm" class="alert-form">
+        <label class="input-wrap"><span>Avisar cuando el precio supere (USDT)</span><div><b>$</b><input id="alertTarget" type="number" min="0.000001" step="any" placeholder="Ej. 95000" required inputmode="decimal"></div></label>
+        <button class="secondary-button" type="submit">Crear alerta</button>
+      </form>
+      <div id="alertList" class="alert-list"><span class="empty-alert">No hay alertas activas.</span></div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-brand"><span class="brand-mark mini"><span></span><span></span><span></span><span></span></span><strong>PaperLab</strong></div>
+      <p>Datos públicos de Binance · Herramienta educativa independiente · No afiliada a Binance</p>
+      <p>Los precios pueden retrasarse o interrumpirse. Verifica siempre la información directamente en la fuente antes de tomar decisiones.</p>
+    </footer>
+  </main>
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
