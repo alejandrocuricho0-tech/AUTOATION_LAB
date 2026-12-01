@@ -4,25 +4,23 @@
   "fps": 15,
   "width": 512,
   "height": 910,
-  "duration_seconds": 30,
   "editorial": {
-    "hook": "Un robot promete ganancias imposibles en Excel",
-    "comedy": "El robot presume una ganancia del 100% con ventas en cero",
-    "learning_objective": "Enseñar a comprobar una fórmula con casos normales, vacíos y devoluciones",
-    "takeaway": "Probar tres casos y verificar el rango de celdas antes de confiar en la IA",
-    "fact_check": "Los casos de prueba detectan errores comunes, pero no sustituyen revisar la lógica y los datos de origen."
+    "hook": "La IA promete jubilarte con un Excel de ventas en cero",
+    "comedy": "Un robot presume 100% de rentabilidad sin ninguna venta",
+    "learning_objective": "Enseñar a validar una fórmula con casos normales, devoluciones y celdas vacías",
+    "takeaway": "Probar tres casos y confirmar el rango de celdas evita errores comunes",
+    "fact_check": "Los casos de prueba ayudan a detectar errores, pero no sustituyen revisar la lógica, los datos y la fórmula completa."
   },
-  "voice": {
-    "model": "es_MX-claude-high",
-    "model_url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx",
-    "config_url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx.json"
+  "voices": {
+    "human": {"name": "es-EC-LuisNeural", "rate": "-3%", "pitch": "+0Hz"},
+    "robot": {"name": "es-EC-AndreaNeural", "rate": "+0%", "pitch": "+0Hz"}
   },
   "lines": [
-    {"start": 0.0, "end": 4.5, "speaker": "human", "text": "Le pedí a la IA que arreglara mi Excel. ¡Dijo que mi negocio ya era millonario!"},
-    {"start": 4.5, "end": 8.0, "speaker": "robot", "text": "Confirmado: cien por ciento de ganancias. ¡Soy un genio!"},
-    {"start": 8.0, "end": 12.0, "speaker": "human", "text": "Qué raro… las ventas están en cero."},
-    {"start": 12.0, "end": 17.5, "speaker": "robot", "text": "Detalle técnico: quizá el dinero está en una dimensión paralela."},
-    {"start": 17.5, "end": 24.0, "speaker": "human", "text": "Antes de confiar, prueba tres casos: una venta normal, una devolución y una celda vacía. Revisa también el rango de la fórmula."},
-    {"start": 24.0, "end": 30.0, "speaker": "human", "text": "La IA te ayuda; tú verificas. Si promete hacerte millonario, ¡que primero cuadre la caja!"}
+    {"speaker": "human", "text": "Le pedí a la inteligencia artificial que revisara mi Excel. Dijo que estaba perfecto. Hasta me felicitó. Qué educada."},
+    {"speaker": "robot", "text": "Confirmado: cien por ciento de rentabilidad. ¡Puedes jubilarte!"},
+    {"speaker": "human", "text": "¿Con ventas en cero? Eso no es rentabilidad. Es un milagro contable."},
+    {"speaker": "robot", "text": "Mi cálculo es correcto... si ignoramos las ventas, los costos y las matemáticas."},
+    {"speaker": "human", "text": "Antes de confiar, prueba tres casos: una venta normal, una devolución y una celda vacía. Comprueba también el rango que suma la fórmula."},
+    {"speaker": "human", "text": "La IA te da un borrador; tú verificas los números. Porque un Excel con mucha confianza no paga las cuentas."}
   ]
 }
