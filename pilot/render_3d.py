@@ -97,10 +97,10 @@ cube("Monitor stand",(0,1.35,.65),(.22,.24,.85),blue,.06)
 cube("Monitor base",(0,1.25,.22),(1.25,.5,.12),navy,.05)
 cube("Monitor frame",(0,1.35,1.72),(2.65,.2,1.85),navy,.12)
 cube("Monitor screen",(0,1.235,1.73),(2.42,.035,1.62),screen,.04)
-for i,line in enumerate(("function verify(code) {","  runTests(code);","  checkEdgeCases();","  reviewOutput();","}")):
+for i,line in enumerate(("VENTAS       $0","COSTOS       $0","GANANCIA   100% ?","PRUEBA: DEVOLUCION","RANGO: A2:A20")):
     bpy.ops.object.text_add(location=(-1.05,1.205,2.25-i*.24),rotation=(math.pi/2,0,0))
-    t=bpy.context.object; t.name="Code line"; t.data.body=line; t.data.size=.13
-    t.data.extrude=.001; t.data.materials.append(cyan if i in (0,4) else white)
+    t=bpy.context.object; t.name="Spreadsheet audit line"; t.data.body=line; t.data.size=.13
+    t.data.extrude=.001; t.data.materials.append(orange if i==2 else (cyan if i in (0,4) else white))
 
 # Warm practical lamp
 cyl("Lamp stem",(.2,1.8,2.7),.035,.8,orange,10)
