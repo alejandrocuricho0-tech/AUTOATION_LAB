@@ -35,7 +35,7 @@ def srt_time(seconds: float) -> str:
     return f"{hours:02d}:{minutes:02d}:{seconds_part:02d},{milliseconds:03d}"
 
 def caption_wrap(text: str, width: int=36) -> str:
-    return "\\n".join(textwrap.wrap(text,width=width,break_long_words=False,break_on_hyphens=False))
+    return "\n".join(textwrap.wrap(text,width=width,break_long_words=False,break_on_hyphens=False))
 
 async def synthesize() -> None:
     normalized=[]
@@ -76,7 +76,7 @@ async def synthesize() -> None:
         if i<len(normalized)-1:
             entries.append(f"file '{silence.as_posix()}'")
     concat=ROOT/"voice_concat.txt"
-    concat.write_text("\\n".join(entries),encoding="utf-8")
+    concat.write_text("\n".join(entries),encoding="utf-8")
     raw_voice=ROOT/"voice.wav"
     run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat),
          "-c:a","pcm_s16le",str(raw_voice)])
@@ -92,7 +92,7 @@ async def synthesize() -> None:
             ""
         ])
     subtitle=ROOT/"captions.srt"
-    subtitle.write_text("\\n".join(srt),encoding="utf-8")
+    subtitle.write_text("\n".join(srt),encoding="utf-8")
     duration=clock if lines else 0.0
     fps=int(story["fps"])
     timing={
