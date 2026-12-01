@@ -13,7 +13,7 @@ Automated discovery of useful GitHub repositories and bilingual educational shor
 
 ## Video generation
 
-The renderer uses Pillow to create original scene cards, eSpeak NG for offline Spanish/English synthetic narration, and FFmpeg to assemble MP4s. Each narration segment becomes a scene whose duration follows the generated speech, keeping on-screen text aligned with the spoken segment. The voice is free and local but synthetic, not studio-quality. There is no music, external footage, or social publishing. Human review is required before publication.
+The renderer uses Pillow to create original scene cards, eSpeak NG for offline Spanish/English synthetic narration, and FFmpeg to assemble MP4s. Each narration segment becomes a scene whose duration follows the generated speech, keeping on-screen text aligned with the spoken segment. Scenes use a mobile-first editorial layout with a high-contrast caption panel, progress indicator, and original geometric background. The voice is free and local but synthetic, not studio-quality. There is no music, external footage, or social publishing. Human review is required before publication.
 
 Run locally after installing FFmpeg and Python dependencies:
 
