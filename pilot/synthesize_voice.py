@@ -1,5 +1,4 @@
 """Synthesize natural neural dialogue, normalize audio, and time subtitles to speech."""
-import asyncio
 import json
 import subprocess
 from pathlib import Path
@@ -39,10 +38,11 @@ def srt_time(seconds: float) -> str:
 def caption_wrap(text: str, width: int=32) -> str:
     return "\n".join(textwrap.wrap(text,width=width,break_long_words=False,break_on_hyphens=False))
 
-async def synthesize() -> None:
+def synthesize() -> None:
     normalized=[]
     cues=[]
     clock=0.0
+    pipeline=KPipeline(lang_code="e")
     for index,line in enumerate(lines,1):
         speaker=line["speaker"]
         if speaker not in voices:
@@ -52,8 +52,7 @@ async def synthesize() -> None:
         generated=list(pipeline(
             line["text"],
             voice=voice["name"],
-            speed=float(voice.get("speed",1.0)),
-            split_pattern=r"\\n+"
+            speed=float(voice.get("speed",1.0))
         ))
         chunks=[np.asarray(item[2],dtype=np.float32).reshape(-1) for item in generated if item[2] is not None]
         if not chunks:
@@ -109,4 +108,4 @@ async def synthesize() -> None:
     print(json.dumps({"duration_seconds":timing["duration_seconds"],"voice":str(voice_out),"cues":len(cues)},ensure_ascii=False))
 
 if __name__=="__main__":
-    asyncio.run(synthesize())
+    synthesize()
