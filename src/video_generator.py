@@ -148,7 +148,7 @@ def render_video(script_path: str | Path, output_path: str | Path,
             ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
             "-f", "concat", "-safe", "0", "-i", str(concat_file),
             "-an", "-vf", f"fps={fps},format=yuv420p",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "26", "-threads", "2",
             "-movflags", "+faststart", str(destination),
         ]
         completed = subprocess.run(command, capture_output=True, text=True, timeout=600)
