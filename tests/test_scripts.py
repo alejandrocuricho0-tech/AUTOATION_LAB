@@ -42,10 +42,10 @@ print("not documentation prose")
 
     def test_script_uses_documented_readme_features(self):
         facts = dict(self.facts, readme_excerpt=(
-            "# Demo Tool\\n\\n## Features\\n"
-            "- Automatically schedules recurring workflows for teams.\\n"
-            "- Sends status updates to configured destinations.\\n"
-            "## Installation\\n- Install dependencies with pip install demo-tool."
+            "# Demo Tool\n\n## Features\n"
+            "- Automatically schedules recurring workflows for teams.\n"
+            "- Sends status updates to configured destinations.\n"
+            "## Installation\n- Install dependencies with pip install demo-tool."
         ))
         script = generate_bilingual(facts)["es"]
         self.assertIn("Automatically schedules recurring workflows", script["narration"])
