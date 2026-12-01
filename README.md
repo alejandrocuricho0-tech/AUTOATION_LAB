@@ -13,7 +13,7 @@ Automated discovery of useful GitHub repositories and bilingual educational shor
 
 ## Video generation
 
-The daily discovery pipeline still creates basic editorial MP4 drafts. The separate **3D Pilot** workflow is the cinematic prototype: Blender renders original low-poly characters and a staged environment at 720x1280, with animated character gestures and moving camera shots. FFmpeg assembles the final H.264 video with large two-line subtitles synchronized to the measured speech durations.
+The daily discovery pipeline still creates basic editorial MP4 drafts. The separate **3D Pilot** workflow is the cinematic prototype: Blender renders original low-poly characters and a staged environment at 720x1280, with animated character gestures and moving camera shots. FFmpeg assembles the final H.264 video with large, high-contrast subtitles synchronized to the measured speech durations.
 
 The pilot uses **Kokoro-82M** for two Spanish dialogue voices (`em_alex` and `ef_dora`). The model runs locally on the GitHub Actions runner after its weights are downloaded; there is no per-video hosted TTS API call. Kokoro's source and model are Apache-2.0. The workflow requires internet access to download dependencies and model weights on a fresh runner. The first episode has a comedy setup about an AI claiming 100% profit with zero sales, then teaches a concrete check: 100 in sales minus 60 in costs should produce 40 in gain, followed by a return and empty-cell test.
 
