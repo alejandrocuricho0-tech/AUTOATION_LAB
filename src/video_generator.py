@@ -6,6 +6,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+import wave
 from pathlib import Path
 from typing import Any
 
@@ -114,8 +115,39 @@ def _duration(segment: dict[str, Any]) -> float:
     return duration
 
 
+
+def _synthesize_segment(text: str, language: str, output: Path, speed: int = 165) -> float:
+    engine = shutil.which("espeak-ng") or shutil.which("espeak")
+    if not engine:
+        raise RuntimeError("Voice narration requires espeak-ng (or espeak) on PATH.")
+    voice = "es" if language == "es" else "en-us"
+    completed = subprocess.run(
+        [engine, "-v", voice, "-s", str(speed), "-w", str(output), text],
+        capture_output=True, text=True, timeout=90,
+    )
+    if completed.returncode != 0 or not output.exists():
+        raise RuntimeError(f"Speech synthesis failed: {completed.stderr[-1000:]}")
+    with wave.open(str(output), "rb") as audio:
+        return audio.getnframes() / float(audio.getframerate())
+
+
+def _join_wav_files(files: list[Path], destination: Path, silence_seconds: float = 0.25) -> None:
+    with wave.open(str(files[0]), "rb") as first:
+        params = first.getparams()
+        silence = b"\x00" * int(params.framerate * silence_seconds) * params.nchannels * params.sampwidth
+    with wave.open(str(destination), "wb") as combined:
+        combined.setparams(params)
+        for index, file in enumerate(files):
+            with wave.open(str(file), "rb") as source:
+                if source.getparams()[:3] != params[:3]:
+                    raise ValueError("Narration WAV files have incompatible audio formats.")
+                combined.writeframes(source.readframes(source.getnframes()))
+            if index < len(files) - 1:
+                combined.writeframes(silence)
+
 def render_video(script_path: str | Path, output_path: str | Path,
-                 width: int = 1080, height: int = 1920, fps: int = 30) -> Path:
+                 width: int = 1080, height: int = 1920, fps: int = 30,
+                 voice: bool = False) -> Path:
     if width < 360 or height < 640 or width % 2 or height % 2:
         raise ValueError("Video dimensions must be even and at least 360x640.")
     if fps < 1 or fps > 60:
@@ -136,6 +168,18 @@ def render_video(script_path: str | Path, output_path: str | Path,
     with tempfile.TemporaryDirectory(prefix="automation-lab-") as temporary:
         work = Path(temporary)
         concat_file = work / "scenes.txt"
+        audio_file = None
+        if voice:
+            audio_parts: list[Path] = []
+            language = script.get("language", "es")
+            for index, segment in enumerate(segments):
+                audio_part = work / f"voice_{index:03d}.wav"
+                audio_duration = _synthesize_segment(str(segment.get("text") or ""), language, audio_part)
+                durations[index] = audio_duration + (0.25 if index < len(segments) - 1 else 0.0)
+                audio_parts.append(audio_part)
+            audio_file = work / "narration.wav"
+            _join_wav_files(audio_parts, audio_file)
+
         with concat_file.open("w", encoding="utf-8") as listing:
             for index, (segment, duration) in enumerate(zip(segments, durations)):
                 frame = work / f"scene_{index:03d}.png"
@@ -147,10 +191,16 @@ def render_video(script_path: str | Path, output_path: str | Path,
         command = [
             ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
             "-f", "concat", "-safe", "0", "-i", str(concat_file),
-            "-an", "-vf", f"fps={fps},format=yuv420p",
+        ]
+        if audio_file:
+            command.extend(["-i", str(audio_file), "-c:a", "aac", "-b:a", "96k", "-shortest"])
+        else:
+            command.append("-an")
+        command.extend([
+            "-vf", f"fps={fps},format=yuv420p",
             "-c:v", "libx264", "-preset", "ultrafast", "-crf", "26", "-threads", "2",
             "-movflags", "+faststart", str(destination),
-        ]
+        ])
         completed = subprocess.run(command, capture_output=True, text=True, timeout=600)
         if completed.returncode != 0:
             raise RuntimeError(f"FFmpeg failed: {completed.stderr[-2000:]}")
@@ -166,10 +216,11 @@ def main() -> int:
     parser.add_argument("--width", type=int, default=1080)
     parser.add_argument("--height", type=int, default=1920)
     parser.add_argument("--fps", type=int, default=30)
+    parser.add_argument("--voice", action="store_true", help="Add offline narration using espeak-ng.")
     args = parser.parse_args()
     source = Path(args.script)
     output = Path(args.output) if args.output else Path("output/videos") / f"{source.stem}.mp4"
-    result = render_video(source, output, args.width, args.height, args.fps)
+    result = render_video(source, output, args.width, args.height, args.fps, voice=args.voice)
     print(f"Rendered video: {result} ({result.stat().st_size} bytes)")
     return 0
 
