@@ -113,9 +113,9 @@ warning.data.extrude=.002; warning.data.materials.append(orange)
 warning.scale=(1,1,1)
 warning.keyframe_insert(data_path="scale",frame=1)
 warning.scale=(1.18,1.18,1.18)
-warning.keyframe_insert(data_path="scale",frame=at(4))
+warning.keyframe_insert(data_path="scale",frame=96)
 warning.scale=(1,1,1)
-warning.keyframe_insert(data_path="scale",frame=at(8))
+warning.keyframe_insert(data_path="scale",frame=192)
 
 # Warm practical lamp
 cyl("Lamp stem",(.2,1.8,2.7),.035,.8,orange,10)
