@@ -21,19 +21,13 @@ jobs:
       - name: Install Blender, FFmpeg and fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg fonts-dejavu-core
+          sudo apt-get install -y blender ffmpeg fonts-dejavu-core espeak-ng
           mkdir -p /tmp/automation-lab-pilot/frames
 
-      - name: Install neural voice client
+      - name: Install Kokoro neural voice runtime
         run: |
           python -m pip install --upgrade pip
-          python -m pip install edge-tts
-
-      - name: Verify Ecuadorian neural voices are available
-        run: |
-          python -m edge_tts --list-voices > /tmp/edge-voices.txt
-          grep -F "es-EC-LuisNeural" /tmp/edge-voices.txt
-          grep -F "es-EC-AndreaNeural" /tmp/edge-voices.txt
+          python -m pip install "kokoro>=0.9.4" soundfile
 
       - name: Check pilot scripts and story data
         run: |
