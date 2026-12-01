@@ -44,11 +44,29 @@ jobs:
 
       - name: Render vertical MP4 videos
         run: |
-          find output/scripts -type f -name '*.json' -print0 | while IFS= read -r -d '' script; do
-            language=$(basename "$(dirname "$script")")
-            name=$(basename "$script" .json)
-            python -m src.video_generator "$script" --output "output/videos/$language/$name.mp4" --width 720 --height 1280 --fps 24
-          done
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          scripts = sorted(Path("output/scripts").glob("*/*.json"))
+          if not scripts:
+              raise SystemExit("No script JSON files were generated.")
+
+          for script in scripts:
+              language = script.parent.name
+              output = Path("output/videos") / language / f"{script.stem}.mp4"
+              print(f"Rendering {script} -> {output}", flush=True)
+              subprocess.run([
+                  sys.executable, "-m", "src.video_generator", str(script),
+                  "--output", str(output), "--width", "720", "--height", "1280", "--fps", "24"
+              ], check=True)
+
+          videos = list(Path("output/videos").glob("*/*.mp4"))
+          if len(videos) != len(scripts):
+              raise SystemExit(f"Expected {len(scripts)} videos, found {len(videos)}.")
+          print(f"Successfully rendered {len(videos)} videos.", flush=True)
+          PY
 
       - name: Upload research, scripts, and videos
         uses: actions/upload-artifact@v4
