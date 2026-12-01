@@ -23,6 +23,13 @@ def _readme_signal(value: str, limit: int = 240) -> str:
         "apache license",
         "under the terms of",
         "redistribution and use",
+        "distributed with this work",
+        "additional information regarding copyright",
+        "you may not use this file",
+        "except in compliance with the license",
+        "license");",
+        "license text",
+        "terms and conditions for use, reproduction, and distribution",
     )
     candidates = []
     for raw in (value or "").splitlines():
