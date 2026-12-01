@@ -29,6 +29,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install edge-tts
 
+      - name: Verify Ecuadorian neural voices are available
+        run: |
+          python -m edge_tts --list-voices > /tmp/edge-voices.txt
+          grep -F "es-EC-LuisNeural" /tmp/edge-voices.txt
+          grep -F "es-EC-AndreaNeural" /tmp/edge-voices.txt
+
       - name: Check pilot scripts and story data
         run: |
           python -m compileall -q pilot
