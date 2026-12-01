@@ -29,7 +29,7 @@ jobs:
       - name: Install FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg espeak-ng
 
       - name: Install dependencies
         run: pip install -r requirements.txt
@@ -59,7 +59,7 @@ jobs:
               print(f"Rendering {script} -> {output}", flush=True)
               subprocess.run([
                   sys.executable, "-m", "src.video_generator", str(script),
-                  "--output", str(output), "--width", "720", "--height", "1280", "--fps", "24"
+                  "--output", str(output), "--width", "720", "--height", "1280", "--fps", "24", "--voice"
               ], check=True)
 
           videos = list(Path("output/videos").glob("*/*.mp4"))
