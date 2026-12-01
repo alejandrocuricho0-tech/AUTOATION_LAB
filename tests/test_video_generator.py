@@ -1,0 +1,47 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from src.video_generator import _duration, _wrap, render_video
+
+
+class VideoGeneratorTests(unittest.TestCase):
+    def test_duration_uses_segment_time_range(self):
+        self.assertEqual(_duration({"seconds": "5-18"}), 13.0)
+
+    def test_duration_rejects_invalid_ranges(self):
+        with self.assertRaises(ValueError):
+            _duration({"seconds": "18-5"})
+
+    def test_duration_has_safe_default_for_missing_range(self):
+        self.assertEqual(_duration({}), 10.0)
+
+    def test_wrap_keeps_all_words(self):
+        from PIL import Image, ImageDraw, ImageFont
+        draw = ImageDraw.Draw(Image.new("RGB", (400, 200)))
+        lines = _wrap(draw, "AUTOMATION LAB creates useful educational content", ImageFont.load_default(), 90)
+        self.assertGreater(len(lines), 1)
+        self.assertEqual(" ".join(lines), "AUTOMATION LAB creates useful educational content")
+
+    def test_render_rejects_odd_video_dimensions(self):
+        with self.assertRaises(ValueError):
+            render_video("unused.json", "unused.mp4", 1081, 1920)
+
+    def test_render_rejects_missing_ffmpeg(self):
+        with patch("src.video_generator.shutil.which", return_value=None):
+            with self.assertRaises(RuntimeError):
+                render_video("unused.json", "unused.mp4")
+
+    def test_render_rejects_script_without_segments(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "script.json"
+            source.write_text(json.dumps({"title": "Test", "segments": []}), encoding="utf-8")
+            with patch("src.video_generator.shutil.which", return_value="ffmpeg"):
+                with self.assertRaises(ValueError):
+                    render_video(source, Path(folder) / "out.mp4")
+
+
+if __name__ == "__main__":
+    unittest.main()
