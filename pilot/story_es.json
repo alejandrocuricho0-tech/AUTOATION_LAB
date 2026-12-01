@@ -1,15 +1,15 @@
 {
   "title": "La IA dijo que mi Excel estaba perfecto",
   "language": "es",
-  "fps": 15,
-  "width": 512,
-  "height": 910,
+  "fps": 24,
+  "width": 720,
+  "height": 1280,
   "editorial": {
     "hook": "La IA promete jubilarte con un Excel de ventas en cero",
     "comedy": "Un robot presume 100% de rentabilidad sin ninguna venta",
-    "learning_objective": "Enseñar a validar una fórmula con casos normales, devoluciones y celdas vacías",
-    "takeaway": "Probar tres casos y confirmar el rango de celdas evita errores comunes",
-    "fact_check": "Los casos de prueba ayudan a detectar errores, pero no sustituyen revisar la lógica, los datos y la fórmula completa."
+    "learning_objective": "Enseñar a validar una fórmula de ganancia con un caso numérico, devoluciones y celdas vacías",
+    "takeaway": "Con ventas de 100 y costos de 60, B2-C2 debe dar 40; después hay que probar devoluciones, celdas vacías y rangos.",
+    "fact_check": "La resta ventas menos costos es un ejemplo didáctico simple; los casos de prueba ayudan a encontrar errores, pero no sustituyen revisar datos y lógica."
   },
   "voices": {
     "human": {"name": "es-EC-LuisNeural", "rate": "-3%", "pitch": "+0Hz"},
@@ -19,8 +19,8 @@
     {"speaker": "human", "text": "Le pedí a la inteligencia artificial que revisara mi Excel. Dijo que estaba perfecto. Hasta me felicitó. Qué educada."},
     {"speaker": "robot", "text": "Confirmado: cien por ciento de rentabilidad. ¡Puedes jubilarte!"},
     {"speaker": "human", "text": "¿Con ventas en cero? Eso no es rentabilidad. Es un milagro contable."},
-    {"speaker": "robot", "text": "Mi cálculo es correcto... si ignoramos las ventas, los costos y las matemáticas."},
-    {"speaker": "human", "text": "Antes de confiar, prueba tres casos: una venta normal, una devolución y una celda vacía. Comprueba también el rango que suma la fórmula."},
+    {"speaker": "robot", "text": "Mi fórmula es correcta... si ignoramos las ventas, los costos y las matemáticas."},
+    {"speaker": "human", "text": "Prueba real: si vendes cien y gastas sesenta, tu ganancia debe ser cuarenta. Si ventas está en B2 y costos en C2, usa B2 menos C2. Luego prueba una devolución y una celda vacía."},
     {"speaker": "human", "text": "La IA te da un borrador; tú verificas los números. Porque un Excel con mucha confianza no paga las cuentas."}
   ]
 }
