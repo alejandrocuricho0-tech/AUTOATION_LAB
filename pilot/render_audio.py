@@ -19,7 +19,7 @@ command=[
     "-i",str(audio),
     "-vf",f"subtitles={srt.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=30,Bold=1,BorderStyle=3,Outline=0,Shadow=0,MarginL=48,MarginR=48,MarginV=104,Alignment=2,PrimaryColour=&H00FFFFFF,BackColour=&H8808111F'",
     "-map","0:v:0","-map","1:a:0",
-    "-frames:v",str(frames),"-r","30",
+    "-frames:v",str(frames),
     "-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p",
     "-c:a","aac","-b:a","160k","-shortest","-movflags","+faststart",str(output)
 ]
