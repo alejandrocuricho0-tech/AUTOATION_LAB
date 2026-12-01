@@ -120,6 +120,11 @@ def generate_script(facts: dict[str, Any], language: str = "es") -> dict[str, An
             "La documentación consultada no contiene una lista de funciones suficientemente clara; "
             "no vamos a inventar capacidades."
         )
+        tech_line = f"Lenguaje principal: {tech}." if tech else "GitHub no especifica el lenguaje principal."
+        stats_line = f"Registra {stars:,} estrellas en GitHub; el dato puede cambiar."
+        license_line = (f"Metadatos de licencia: {license_name}." if license_name != "NOASSERTION"
+                        else "GitHub no muestra una licencia SPDX identificable en los metadatos consultados.")
+        feature_text = f"{feature_text} {tech_line} {stats_line} {license_line}"
         setup_text = " ".join(setup[:2]) if setup else (
             "No se encontró una sección de instalación reconocible en el fragmento consultado."
         )
@@ -133,7 +138,7 @@ def generate_script(facts: dict[str, Any], language: str = "es") -> dict[str, An
         license_line = f"Los metadatos indican {license_name}." if license_name != "NOASSERTION" else "GitHub no identifica una licencia SPDX en los metadatos consultados."
         closing = "Antes de adoptarlo, verifica requisitos, licencia y ejemplos en el repositorio original."
         title = f"{name}: funciones documentadas y cómo evaluarlo"
-        disclaimer = "Guion basado en metadatos públicos y texto limitado del README. Las funciones se presentan como afirmaciones documentadas, no como resultados de pruebas propias."
+        disclaimer = "Guion basado en metadatos públicos y texto limitado del README. No implica que el código se haya ejecutado, probado ni auditado; las funciones se presentan como afirmaciones documentadas."
         sections = [("Hook", "0-5", hook), ("Contexto", "5-14", context),
                     ("Qué documenta", "14-27", feature_text),
                     ("Cómo evaluarlo", "27-42", educational),
@@ -155,6 +160,11 @@ def generate_script(facts: dict[str, Any], language: str = "es") -> dict[str, An
         feature_text = " ".join(evidence[:2]) if evidence else (
             "The available documentation does not provide a clear feature list, so we will not invent capabilities."
         )
+        tech_line = f"Primary language: {tech}." if tech else "GitHub does not specify a primary language."
+        stats_line = f"It has {stars:,} GitHub stars; this figure can change."
+        license_line = (f"License metadata: {license_name}." if license_name != "NOASSERTION"
+                        else "GitHub metadata does not identify an SPDX license.")
+        feature_text = f"{feature_text} {tech_line} {stats_line} {license_line}"
         setup_text = " ".join(setup[:2]) if setup else "No recognizable installation section was found in the excerpt."
         educational = (
             f"To evaluate it, first identify the task you want to automate. "
@@ -166,7 +176,7 @@ def generate_script(facts: dict[str, Any], language: str = "es") -> dict[str, An
         license_line = f"Metadata identifies {license_name}." if license_name != "NOASSERTION" else "GitHub metadata does not identify an SPDX license."
         closing = "Before adopting it, verify requirements, licensing, and examples in the original repository."
         title = f"{name}: documented features and how to evaluate it"
-        disclaimer = "Script based on public metadata and a limited README excerpt. Features are presented as documented claims, not as results of our own tests."
+        disclaimer = "Script based on public metadata and a limited README excerpt. The code has not necessarily been run, tested, or audited; features are presented as documented claims."
         sections = [("Hook", "0-5", hook), ("Context", "5-14", context),
                     ("Documented features", "14-27", feature_text),
                     ("How to evaluate it", "27-42", educational),
