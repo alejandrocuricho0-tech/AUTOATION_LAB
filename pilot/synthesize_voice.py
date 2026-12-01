@@ -6,6 +6,7 @@ import textwrap
 
 import numpy as np
 import soundfile as sf
+import torch
 from kokoro import KPipeline
 
 ROOT=Path("/tmp/automation-lab-pilot")
@@ -42,6 +43,7 @@ def synthesize() -> None:
     normalized=[]
     cues=[]
     clock=0.0
+    torch.set_num_threads(2)
     pipeline=KPipeline(lang_code="e")
     for index,line in enumerate(lines,1):
         speaker=line["speaker"]
@@ -69,7 +71,7 @@ def synthesize() -> None:
         clock += duration + (PAUSE if index<len(lines) else 0)
 
     silence=ROOT/"pause.wav"
-    run(["ffmpeg","-y","-f","lavfi","-i","anullsrc=r=44100:cl=stereo",
+    run(["ffmpeg","-y","-f","lavfi","-i","anullsrc=r=24000:cl=mono",
          "-t",str(PAUSE),"-c:a","pcm_s16le",str(silence)])
     entries=[]
     for i,path in enumerate(normalized):
