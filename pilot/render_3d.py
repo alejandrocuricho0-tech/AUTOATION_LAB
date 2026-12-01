@@ -102,10 +102,20 @@ cube("Monitor stand",(0,1.35,.65),(.22,.24,.85),blue,.06)
 cube("Monitor base",(0,1.25,.22),(1.25,.5,.12),navy,.05)
 cube("Monitor frame",(0,1.35,1.72),(2.65,.2,1.85),navy,.12)
 cube("Monitor screen",(0,1.235,1.73),(2.42,.035,1.62),screen,.04)
-for i,line in enumerate(("VENTAS       $0","COSTOS       $0","GANANCIA   100% ?","PRUEBA: DEVOLUCION","RANGO: A2:A20")):
+for i,line in enumerate(("VENTAS B2       100","COSTOS C2        60","=B2-C2           40","DEVOLUCION: TEST","CELDA VACIA: TEST")):
     bpy.ops.object.text_add(location=(-1.05,1.205,2.25-i*.24),rotation=(math.pi/2,0,0))
     t=bpy.context.object; t.name="Spreadsheet audit line"; t.data.body=line; t.data.size=.13
-    t.data.extrude=.001; t.data.materials.append(orange if i==2 else (cyan if i in (0,4) else white))
+    t.data.extrude=.001; t.data.materials.append(cyan if i in (0,2) else (orange if i==1 else white))
+# The intentionally bad result appears as a separate red-orange alert.
+bpy.ops.object.text_add(location=(-1.0,1.19,3.0),rotation=(math.pi/2,0,0))
+warning=bpy.context.object; warning.name="Funny Excel warning"; warning.data.body="100% GANANCIA?"; warning.data.size=.18
+warning.data.extrude=.002; warning.data.materials.append(orange)
+warning.scale=(1,1,1)
+warning.keyframe_insert(data_path="scale",frame=1)
+warning.scale=(1.18,1.18,1.18)
+warning.keyframe_insert(data_path="scale",frame=at(4))
+warning.scale=(1,1,1)
+warning.keyframe_insert(data_path="scale",frame=at(8))
 
 # Warm practical lamp
 cyl("Lamp stem",(.2,1.8,2.7),.035,.8,orange,10)
@@ -169,7 +179,7 @@ for arm in robot_arms:
 scene=bpy.context.scene
 scene.render.engine="BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {i.identifier for i in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items} else "BLENDER_EEVEE"
 if hasattr(scene,"eevee"): scene.eevee.taa_render_samples=16
-scene.render.resolution_x=512; scene.render.resolution_y=910; scene.render.resolution_percentage=100
+scene.render.resolution_x=720; scene.render.resolution_y=1280; scene.render.resolution_percentage=100
 scene.render.fps=scene_fps; scene.frame_start=1; scene.frame_end=duration_frames
 scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGB"
 scene.view_settings.view_transform="Standard"
