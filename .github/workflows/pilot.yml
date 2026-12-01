@@ -2,6 +2,11 @@ name: AUTOMATION LAB - 3D Pilot
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "pilot/**"
+      - ".github/workflows/pilot.yml"
 
 permissions:
   contents: read
@@ -72,11 +77,16 @@ jobs:
               "ffprobe", "-v", "error", "-show_streams", "-show_format",
               "-of", "json", path
           ], text=True))
-          kinds = {stream.get("codec_type") for stream in probe.get("streams", [])}
+          streams = probe.get("streams", [])
+          kinds = {stream.get("codec_type") for stream in streams}
           assert {"video", "audio"}.issubset(kinds), f"Missing media streams: {kinds}"
+          video = next(stream for stream in streams if stream.get("codec_type") == "video")
+          assert (video.get("width"), video.get("height")) == (720, 1280), f"Unexpected dimensions: {video.get('width')}x{video.get('height')}"
           duration = float(probe["format"]["duration"])
           assert duration >= 20, f"Unexpectedly short pilot: {duration:.2f}s"
-          print(f"Validated MP4: {duration:.2f}s; video + audio; timed subtitles generated.")
+          subtitles = Path("/tmp/automation-lab-pilot/captions.srt").read_text(encoding="utf-8")
+          assert subtitles.count("-->") >= 10, "Expected all dialogue subtitle cues"
+          print(f"Validated MP4: {duration:.2f}s; 720x1280; video + audio; timed subtitles generated.")
           PY
 
       - name: Create visual preview sheet
