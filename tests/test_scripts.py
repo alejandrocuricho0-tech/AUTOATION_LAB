@@ -31,10 +31,11 @@ class ScriptTests(unittest.TestCase):
             self.assertGreaterEqual(len(scripts[language]["visual_plan"]), 3)
             self.assertTrue(scripts[language]["fact_check"])
 
-    def test_unknown_license_is_not_presented_as_a_license(self):
+    def test_unknown_license_is_not_presented_as_a_known_license(self):
         facts = dict(self.facts, license_spdx="NOASSERTION")
         script = generate_bilingual(facts)["es"]
-        self.assertIn("no muestra una licencia", script["facts"]["license_spdx"] if False else script["narration"].lower())
+        self.assertIn("no muestra una licencia", script["narration"].lower())
+        self.assertNotIn("la licencia NOASSERTION", script["narration"])
 
     def test_markdown_contains_editorial_checklist(self):
         script = generate_bilingual(self.facts)["es"]
@@ -42,6 +43,12 @@ class ScriptTests(unittest.TestCase):
         self.assertIn("Plan visual", markdown)
         self.assertIn("- [ ]", markdown)
         self.assertIn(self.facts["url"], markdown)
+
+    def test_missing_description_does_not_invent_project_purpose(self):
+        facts = dict(self.facts, description="", readme_excerpt="")
+        script = generate_bilingual(facts)["es"]
+        self.assertIn("no permite resumir", script["context"])
+        self.assertIn("No implica que el código", script["disclaimer"])
 
 
 if __name__ == "__main__":
