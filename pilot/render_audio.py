@@ -17,7 +17,7 @@ command=[
     "ffmpeg","-y",
     "-framerate",str(frame_rate),"-i",str(video/"frame_%04d.png"),
     "-i",str(audio),
-    "-vf",f"subtitles={srt.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=18,Bold=1,Outline=2,Shadow=1,MarginV=110,Alignment=2,PrimaryColour=&H00FFFFFF,OutlineColour=&H00101420,BackColour=&H8808111F'",
+    "-vf",f"subtitles={srt.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=30,Bold=1,BorderStyle=3,Outline=0,Shadow=0,MarginL=48,MarginR=48,MarginV=104,Alignment=2,PrimaryColour=&H00FFFFFF,BackColour=&H8808111F'",
     "-map","0:v:0","-map","1:a:0",
     "-frames:v",str(frames),"-r","30",
     "-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p",
