@@ -13,20 +13,43 @@ def _clean(value: str) -> str:
 
 
 def _readme_signal(value: str, limit: int = 240) -> str:
-    """Extract a short README signal without pretending it is a full technical audit."""
-    lines = []
+    """Extract useful README prose while filtering license and copyright boilerplate."""
+    boilerplate = (
+        "licensed to the apache software foundation",
+        "contributor license agreement",
+        "copyright",
+        "all rights reserved",
+        "see the notice file",
+        "apache license",
+        "under the terms of",
+        "redistribution and use",
+    )
+    candidates = []
     for raw in (value or "").splitlines():
         line = raw.strip()
         if not line or line.startswith(("#", "!", "|", "<")):
             continue
         line = re.sub(r"^[-*+]\s+", "", line)
         line = _clean(line)
-        if line and not line.startswith(("http://", "https://")):
-            lines.append(line)
-        if sum(len(part) for part in lines) >= limit:
-            break
-    text = _clean(" ".join(lines))
-    return text[:limit].rstrip()
+        lowered = line.lower()
+        if not line or line.startswith(("http://", "https://")):
+            continue
+        if any(term in lowered for term in boilerplate):
+            continue
+        candidates.append(line)
+
+    text = _clean(" ".join(candidates))
+    if len(text) <= limit:
+        return text
+
+    # Prefer a complete sentence; otherwise stop at a word boundary.
+    sentence = re.match(rf"^(.{{1,{limit}}}?[.!?])(?:\s|$)", text)
+    if sentence:
+        return sentence.group(1)
+    clipped = text[:limit]
+    if " " in clipped:
+        clipped = clipped.rsplit(" ", 1)[0]
+    return clipped.rstrip(" ,;:-")
 
 
 def _format_stars(value: int, language: str) -> str:
@@ -74,7 +97,7 @@ def generate_script(facts: dict[str, Any], language: str = "es") -> dict[str, An
         )
         visual_plan = [
             "Mostrar el nombre del repositorio y su página de GitHub.",
-            "Resaltar la descripción pública y, si existe, la pista extraída del README.",
+            "Resaltar la descripción pública y, si existe, una frase descriptiva del README.",
             "Mostrar el lenguaje principal y el contador de estrellas como datos sujetos a cambio.",
             "Cerrar con una lista visual: documentación, requisitos y ejemplos por revisar."
         ]
@@ -118,7 +141,7 @@ def generate_script(facts: dict[str, Any], language: str = "es") -> dict[str, An
         )
         visual_plan = [
             "Show the repository name and its GitHub page.",
-            "Highlight the public description and, if available, the README signal.",
+            "Highlight the public description and, if available, a descriptive README sentence.",
             "Show the primary language and star count as changeable data.",
             "End with a visual checklist: documentation, requirements, and examples to review."
         ]
