@@ -93,7 +93,7 @@ async def synthesize() -> None:
         ])
     subtitle=ROOT/"captions.srt"
     subtitle.write_text("\\n".join(srt),encoding="utf-8")
-    duration=clock-PAUSE if lines else 0.0
+    duration=clock if lines else 0.0
     fps=int(story["fps"])
     timing={
         "duration_seconds":round(duration,3),
