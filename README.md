@@ -13,7 +13,11 @@ Automated discovery of useful GitHub repositories and bilingual educational shor
 
 ## Video generation
 
-The renderer uses Pillow to create original scene cards, eSpeak NG for offline Spanish/English synthetic narration, and FFmpeg to assemble MP4s. Each narration segment becomes a scene whose duration follows the generated speech, keeping on-screen text aligned with the spoken segment. Scenes use a mobile-first editorial layout with a high-contrast caption panel, progress indicator, and original geometric background. The voice is free and local but synthetic, not studio-quality. There is no music, external footage, or social publishing. Human review is required before publication.
+The daily discovery pipeline still creates basic editorial MP4 drafts. The separate **3D Pilot** workflow is the new cinematic prototype: Blender renders original low-poly characters, a staged environment, animated gestures and moving camera shots at 720x1280; FFmpeg assembles the result with timed subtitles and dialogue audio.
+
+The pilot uses the `edge-tts` Python package to access Edge's online neural speech service, with distinct Ecuadorian Spanish voices for the human and robot characters. This is not offline TTS: the workflow requires internet access, and the external speech service can change or rate-limit availability. Captions are timed from the generated audio durations rather than estimated narration timestamps. The first episode demonstrates a concrete spreadsheet check: 100 in sales minus 60 in costs should produce 40 in gross gain, then test a return and an empty cell. The joke is there to help the lesson stick.
+
+To build the pilot, run the **AUTOMATION LAB - 3D Pilot** workflow from GitHub Actions. Review the actual MP4 and its audio before using it publicly. This is a 3D animated prototype, not yet a full character-animation studio; mouth/lip synchronization, custom music, and social publishing are not implemented. Human editorial review is required before publication.
 
 Run locally after installing FFmpeg and Python dependencies:
 
