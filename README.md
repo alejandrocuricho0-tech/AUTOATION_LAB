@@ -8,18 +8,18 @@ Automated discovery of useful GitHub repositories and bilingual educational shor
 2. Scores candidates using repository metadata and README signals.
 3. Retrieves repository metadata and a bounded README excerpt.
 4. Generates Spanish and English editorial briefs in Markdown and JSON.
-5. Renders each script as a silent vertical MP4 (720x1280, H.264) with original typographic scene cards.
+5. Renders each script as a vertical MP4 (720x1280, H.264) with original typographic scene cards and offline bilingual voice narration.
 6. Stores research, scripts, and videos as a downloadable GitHub Actions artifact.
 
 ## Video generation
 
-The renderer uses Pillow to create original scene cards and FFmpeg to assemble them into an MP4. Each narration segment becomes a timed scene. The video currently has no voice-over, music, external footage, or animated subtitles; the narration is displayed as on-screen text. The MP4 is a visual draft for editorial review, not a finished narrated video.
+The renderer uses Pillow to create original scene cards, eSpeak NG for offline Spanish/English synthetic narration, and FFmpeg to assemble MP4s. Each narration segment becomes a scene whose duration follows the generated speech, keeping on-screen text aligned with the spoken segment. The voice is free and local but synthetic, not studio-quality. There is no music, external footage, or social publishing. Human review is required before publication.
 
 Run locally after installing FFmpeg and Python dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
-python -m src.video_generator output/scripts/es/owner__repository.json
+python -m src.video_generator output/scripts/es/owner__repository.json --voice
 ```
 
 Optional settings:
@@ -35,7 +35,7 @@ python -m src.video_generator script.json --output output/videos/demo.mp4 --widt
 - Star counts change. License metadata is a discovery signal, not legal advice; check the actual LICENSE file.
 - Scripts must not claim that a feature works unless a human or dedicated sandbox test confirms it.
 - The renderer creates original text-based scenes; it does not copy third-party visuals or music.
-- Audio narration, richer motion graphics, and social publishing are not implemented yet.
+- Music, advanced motion graphics, and social publishing are not implemented yet.
 - Never commit API tokens, passwords, OAuth secrets, or platform credentials.
 - Human editorial review remains required before publication.
 
