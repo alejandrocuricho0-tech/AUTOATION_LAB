@@ -57,51 +57,83 @@ def _draw_centered(draw: ImageDraw.ImageDraw, lines: list[str], font: ImageFont.
 
 def render_scene(script: dict[str, Any], segment: dict[str, Any], index: int,
                  total: int, width: int, height: int, path: Path) -> None:
-    image = Image.new("RGB", (width, height), (12, 18, 34))
+    # Editorial card system: original gradients, geometric accents, and a clear caption panel.
+    image = Image.new("RGB", (width, height), (8, 13, 28))
     draw = ImageDraw.Draw(image)
-    # Original geometric background; no third-party visual assets.
-    draw.rounded_rectangle((42, 42, width - 42, height - 42), radius=42,
-                           outline=(55, 75, 112), width=3)
-    draw.rounded_rectangle((72, 150, width - 72, 166), radius=8, fill=(61, 216, 190))
-    title_font = _font(max(34, width // 19), True)
-    body_font = _font(max(28, width // 25))
-    label_font = _font(max(22, width // 38), True)
+    for y in range(height):
+        blend = y / max(1, height - 1)
+        color = (int(8 + 10 * blend), int(13 + 11 * blend), int(28 + 23 * blend))
+        draw.line((0, y, width, y), fill=color)
 
-    draw.text((86, 205), "AUTOMATION LAB", font=label_font, fill=(91, 226, 205))
-    draw.text((width - 190, 205), f"{index + 1:02d}/{total:02d}",
-              font=label_font, fill=(170, 184, 210))
+    margin = max(28, width // 15)
+    accent = (73, 226, 201)
+    muted = (156, 174, 203)
+    white = (245, 248, 255)
+    # Abstract rings give the background depth without relying on external images.
+    draw.ellipse((width - margin - width // 2, -width // 3,
+                  width + width // 5, width // 2), outline=(30, 59, 82), width=max(2, width // 180))
+    draw.ellipse((-width // 3, height // 2,
+                  width // 3, height // 2 + width // 2), outline=(24, 48, 72), width=max(2, width // 180))
+
+    brand_font = _font(max(16, width // 34), True)
+    label_font = _font(max(17, width // 31), True)
+    title_font = _font(max(30, width // 17), True)
+    body_font = _font(max(23, width // 23))
+    small_font = _font(max(15, width // 42), True)
+
+    top = max(54, height // 17)
+    draw.rounded_rectangle((margin, top, margin + 9, top + 38), radius=4, fill=accent)
+    draw.text((margin + 24, top + 2), "AUTOMATION LAB", font=brand_font, fill=white)
+    counter = f"{index + 1:02d} / {total:02d}"
+    counter_box = draw.textbbox((0, 0), counter, font=small_font)
+    draw.text((width - margin - (counter_box[2] - counter_box[0]), top + 7),
+              counter, font=small_font, fill=muted)
 
     title = str(script.get("title") or "Un proyecto para explorar")
-    title_lines = _wrap(draw, title, title_font, width - 190)[:4]
-    title_end = _draw_centered(draw, title_lines, title_font, width // 2, height // 3,
-                               (245, 248, 255), spacing=22)
+    title_lines = _wrap(draw, title, title_font, width - 2 * margin)[:4]
+    title_y = top + 112
+    title_end = _draw_centered(draw, title_lines, title_font, width // 2,
+                               title_y, white, spacing=max(8, width // 55))
 
-    section = str(segment.get("section") or "Idea")
-    section_box = draw.textbbox((0, 0), section.upper(), font=label_font)
+    section = str(segment.get("section") or "Idea").upper()
+    section_box = draw.textbbox((0, 0), section, font=label_font)
     section_w = section_box[2] - section_box[0]
-    pill_y = min(title_end + 70, height // 2 + 80)
-    draw.rounded_rectangle((width // 2 - section_w // 2 - 34, pill_y,
-                            width // 2 + section_w // 2 + 34, pill_y + 64),
-                           radius=24, fill=(28, 47, 75))
-    draw.text((width // 2 - section_w // 2, pill_y + 15), section.upper(),
-              font=label_font, fill=(91, 226, 205))
+    pill_y = min(title_end + 54, height // 2 - 55)
+    pill_left = width // 2 - section_w // 2 - 24
+    draw.rounded_rectangle((pill_left, pill_y, pill_left + section_w + 48, pill_y + 48),
+                           radius=18, fill=(22, 49, 68), outline=(42, 105, 112), width=1)
+    draw.text((width // 2 - section_w // 2, pill_y + 11), section,
+              font=label_font, fill=accent)
 
+    # Captions sit inside a high-contrast panel and remain legible on phone screens.
+    panel_top = max(pill_y + 100, int(height * 0.52))
+    panel_bottom = min(height - int(height * 0.20), panel_top + int(height * 0.31))
+    draw.rounded_rectangle((margin, panel_top, width - margin, panel_bottom),
+                           radius=26, fill=(19, 29, 49), outline=(49, 70, 99), width=2)
+    draw.rounded_rectangle((margin + 24, panel_top + 26, margin + 31, panel_top + 75),
+                           radius=3, fill=accent)
     narration = str(segment.get("text") or "")
-    body_lines = _wrap(draw, narration, body_font, width - 190)
-    if len(body_lines) > 9:
-        body_lines = body_lines[:8]
-        body_lines.append("…")
-    body_height = sum(draw.textbbox((0, 0), line, font=body_font)[3] + 16 for line in body_lines)
-    body_y = min(pill_y + 120, height - body_height - 300)
-    _draw_centered(draw, body_lines, body_font, width // 2, body_y,
-                   (226, 233, 246), spacing=20)
+    max_text_width = width - 2 * margin - 88
+    body_lines = _wrap(draw, narration, body_font, max_text_width)
+    line_height = max(38, width // 17)
+    max_lines = max(3, int((panel_bottom - panel_top - 80) / line_height))
+    if len(body_lines) > max_lines:
+        body_lines = body_lines[:max_lines - 1] + ["…"]
+    text_height = len(body_lines) * line_height
+    text_y = panel_top + max(38, (panel_bottom - panel_top - text_height) // 2)
+    _draw_centered(draw, body_lines, body_font, width // 2, text_y,
+                   white, spacing=max(7, width // 65))
 
-    footer_y = height - 220
-    draw.line((100, footer_y - 35, width - 100, footer_y - 35), fill=(55, 75, 112), width=2)
-    draw.text((100, footer_y), "PROYECTOS REALES · APRENDIZAJE PRÁCTICO",
-              font=_font(max(18, width // 48), True), fill=(151, 168, 197))
+    footer_y = height - max(92, height // 13)
+    draw.text((margin, footer_y), "IDEAS QUE SE PUEDES PONER A PRUEBA",
+              font=small_font, fill=muted)
+    bar_y = height - max(42, height // 28)
+    draw.rounded_rectangle((margin, bar_y, width - margin, bar_y + 7),
+                           radius=4, fill=(37, 53, 77))
+    progress = (index + 1) / max(1, total)
+    draw.rounded_rectangle((margin, bar_y, margin + int((width - 2 * margin) * progress), bar_y + 7),
+                           radius=4, fill=accent)
     image.save(path, format="PNG", optimize=True)
-
 
 def _duration(segment: dict[str, Any]) -> float:
     value = str(segment.get("seconds") or "")
