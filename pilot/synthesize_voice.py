@@ -34,7 +34,7 @@ def srt_time(seconds: float) -> str:
     seconds_part,milliseconds=divmod(milliseconds,1000)
     return f"{hours:02d}:{minutes:02d}:{seconds_part:02d},{milliseconds:03d}"
 
-def caption_wrap(text: str, width: int=36) -> str:
+def caption_wrap(text: str, width: int=32) -> str:
     return "\n".join(textwrap.wrap(text,width=width,break_long_words=False,break_on_hyphens=False))
 
 async def synthesize() -> None:
