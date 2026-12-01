@@ -16,11 +16,16 @@
     "robot": {"name": "ef_dora", "speed": 1.03}
   },
   "lines": [
-    {"speaker": "human", "text": "Le pedí a la inteligencia artificial que revisara mi Excel. Dijo que estaba perfecto. Hasta me felicitó. Qué educada."},
-    {"speaker": "robot", "text": "Confirmado: cien por ciento de rentabilidad. ¡Puedes jubilarte!"},
-    {"speaker": "human", "text": "¿Con ventas en cero? Eso no es rentabilidad. Es un milagro contable."},
-    {"speaker": "robot", "text": "Mi fórmula es correcta... si ignoramos las ventas, los costos y las matemáticas."},
-    {"speaker": "human", "text": "Prueba real: si vendes cien y gastas sesenta, tu ganancia debe ser cuarenta. Si ventas está en B2 y costos en C2, usa B2 menos C2. Luego prueba una devolución y una celda vacía."},
-    {"speaker": "human", "text": "La IA te da un borrador; tú verificas los números. Porque un Excel con mucha confianza no paga las cuentas."}
+    {"speaker": "human", "text": "Le pedí a la inteligencia artificial que revisara mi Excel. Dijo que estaba perfecto."},
+    {"speaker": "human", "text": "Hasta me felicitó. ¡Qué educada!"},
+    {"speaker": "robot", "text": "Cien por ciento de ganancias. ¡Puedes jubilarte!"},
+    {"speaker": "human", "text": "¿Con ventas en cero? Eso es un milagro contable."},
+    {"speaker": "robot", "text": "Mi fórmula funciona... si ignoramos las ventas y las matemáticas."},
+    {"speaker": "human", "text": "Prueba: ventas de cien, costos de sesenta. La ganancia debe ser cuarenta."},
+    {"speaker": "human", "text": "En Excel, si están en B2 y C2, escribe igual B2 menos C2."},
+    {"speaker": "robot", "text": "¿Y si el cliente devuelve el producto? ¿Mi jubilación sigue en pie?"},
+    {"speaker": "human", "text": "Prueba devoluciones, celdas vacías y el rango correcto. Así detectas errores."},
+    {"speaker": "human", "text": "La IA te da un borrador. Tú verificas los números."},
+    {"speaker": "human", "text": "Porque un Excel muy seguro de sí mismo no paga las cuentas."}
   ]
 }
