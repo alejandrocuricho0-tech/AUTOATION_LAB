@@ -24,13 +24,17 @@ def score_repository(facts: dict[str, Any], readme: str) -> tuple[int, list[str]
     if pushed_at:
         try:
             pushed = datetime.fromisoformat(pushed_at.replace("Z", "+00:00"))
+            if pushed.tzinfo is None:
+                pushed = pushed.replace(tzinfo=timezone.utc)
             days = (datetime.now(timezone.utc) - pushed).days
-            if days <= 30:
+            if 0 <= days <= 30:
                 score += 25
                 reasons.append("Updated in the last 30 days")
-            elif days <= 180:
+            elif 31 <= days <= 180:
                 score += 15
                 reasons.append("Updated in the last 6 months")
+            elif days < 0:
+                reasons.append("Push timestamp is in the future; recency not scored")
         except (ValueError, TypeError):
             pass
 
