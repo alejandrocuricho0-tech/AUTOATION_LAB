@@ -54,6 +54,24 @@ class VideoGeneratorTests(unittest.TestCase):
             self.assertGreater(result.stat().st_size, 1000)
             self.assertEqual(result.suffix, ".mp4")
 
+    @unittest.skipUnless(shutil.which("espeak-ng") or shutil.which("espeak"), "eSpeak is not installed")
+    def test_render_creates_mp4_with_offline_voice(self):
+        script = {
+            "title": "Prueba de voz",
+            "language": "es",
+            "segments": [
+                {"section": "Inicio", "seconds": "0-2", "text": "Este es un proyecto de prueba."},
+                {"section": "Cierre", "seconds": "2-4", "text": "La narración se genera sin servicios de pago."}
+            ]
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "script.json"
+            output = Path(folder) / "voice.mp4"
+            source.write_text(json.dumps(script), encoding="utf-8")
+            result = render_video(source, output, width=360, height=640, fps=5, voice=True)
+            self.assertTrue(result.is_file())
+            self.assertGreater(result.stat().st_size, 1000)
+
     def test_render_rejects_script_without_segments(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / "script.json"
