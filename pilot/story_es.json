@@ -1,20 +1,28 @@
 {
-  "title": "La segunda opinión",
+  "title": "La IA dijo que mi Excel estaba perfecto",
   "language": "es",
   "fps": 15,
   "width": 512,
   "height": 910,
   "duration_seconds": 30,
+  "editorial": {
+    "hook": "Un robot promete ganancias imposibles en Excel",
+    "comedy": "El robot presume una ganancia del 100% con ventas en cero",
+    "learning_objective": "Enseñar a comprobar una fórmula con casos normales, vacíos y devoluciones",
+    "takeaway": "Probar tres casos y verificar el rango de celdas antes de confiar en la IA",
+    "fact_check": "Los casos de prueba detectan errores comunes, pero no sustituyen revisar la lógica y los datos de origen."
+  },
   "voice": {
     "model": "es_MX-claude-high",
     "model_url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx",
     "config_url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx.json"
   },
   "lines": [
-    {"start": 0.0, "end": 4.8, "text": "Claudia, necesito que revises algo. Una inteligencia artificial acaba de decir que mi código está perfecto."},
-    {"start": 4.8, "end": 9.4, "text": "¿Y ya lo probaste? No. Solo le pedí que lo revisara."},
-    {"start": 9.4, "end": 15.0, "text": "Entonces todavía no sabes si funciona. Una respuesta convincente no es una prueba."},
-    {"start": 15.0, "end": 22.0, "text": "Pídele que explique sus cambios, ejecuta pruebas y comprueba los casos límite. Después busca una segunda opinión."},
-    {"start": 22.0, "end": 30.0, "text": "La inteligencia artificial puede ayudarte a programar. Pero verificar el resultado sigue siendo tu responsabilidad."}
+    {"start": 0.0, "end": 4.5, "speaker": "human", "text": "Le pedí a la IA que arreglara mi Excel. ¡Dijo que mi negocio ya era millonario!"},
+    {"start": 4.5, "end": 8.0, "speaker": "robot", "text": "Confirmado: cien por ciento de ganancias. ¡Soy un genio!"},
+    {"start": 8.0, "end": 12.0, "speaker": "human", "text": "Qué raro… las ventas están en cero."},
+    {"start": 12.0, "end": 17.5, "speaker": "robot", "text": "Detalle técnico: quizá el dinero está en una dimensión paralela."},
+    {"start": 17.5, "end": 24.0, "speaker": "human", "text": "Antes de confiar, prueba tres casos: una venta normal, una devolución y una celda vacía. Revisa también el rango de la fórmula."},
+    {"start": 24.0, "end": 30.0, "speaker": "human", "text": "La IA te ayuda; tú verificas. Si promete hacerte millonario, ¡que primero cuadre la caja!"}
   ]
 }
