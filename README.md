@@ -8,7 +8,7 @@ Automated discovery of useful GitHub repositories and bilingual educational shor
 2. Scores candidates using repository metadata and README signals.
 3. Retrieves repository metadata and a bounded README excerpt.
 4. Generates Spanish and English editorial briefs in Markdown and JSON.
-5. Renders each script as a silent vertical MP4 (1080x1920, H.264) with original typographic scene cards.
+5. Renders each script as a silent vertical MP4 (720x1280, H.264) with original typographic scene cards.
 6. Stores research, scripts, and videos as a downloadable GitHub Actions artifact.
 
 ## Video generation
