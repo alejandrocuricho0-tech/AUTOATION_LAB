@@ -184,9 +184,6 @@ scene.render.fps=scene_fps; scene.frame_start=1; scene.frame_end=duration_frames
 scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGB"
 scene.view_settings.view_transform="Standard"
 scene.render.filepath=str(OUT/"frame_")
-for obj in (cam,target,human_head,robot_head):
-    if obj.animation_data and obj.animation_data.action:
-        for fc in obj.animation_data.action.fcurves:
-            for kp in fc.keyframe_points: kp.interpolation="BEZIER"
+# Keep Blender's default smooth Bezier interpolation; Blender 5 uses layered Actions.
 bpy.ops.wm.save_as_mainfile(filepath="/tmp/automation-lab-pilot/pilot.blend")
 bpy.ops.render.render(animation=True)
