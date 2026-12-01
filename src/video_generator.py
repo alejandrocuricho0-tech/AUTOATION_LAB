@@ -114,19 +114,37 @@ def render_scene(script: dict[str, Any], segment: dict[str, Any], index: int,
                            radius=3, fill=accent)
     narration = str(segment.get("text") or "")
     max_text_width = width - 2 * margin - 88
-    body_lines = _wrap(draw, narration, body_font, max_text_width)
-    line_height = max(38, width // 17)
-    max_lines = max(3, int((panel_bottom - panel_top - 80) / line_height))
-    if len(body_lines) > max_lines:
-        body_lines = body_lines[:max_lines - 1] + ["…"]
-    text_height = len(body_lines) * line_height
-    text_y = panel_top + max(38, (panel_bottom - panel_top - text_height) // 2)
-    _draw_centered(draw, body_lines, body_font, width // 2, text_y,
-                   white, spacing=max(7, width // 65))
+    panel_inner_height = panel_bottom - panel_top - 104
+    caption_font = body_font
+    body_lines = _wrap(draw, narration, caption_font, max_text_width)
+    line_spacing = max(7, width // 65)
+    # Shrink long captions before truncating; keep every word whenever practical.
+    while len(body_lines) > 1:
+        heights = [draw.textbbox((0, 0), line, font=caption_font)[3] -
+                   draw.textbbox((0, 0), line, font=caption_font)[1] for line in body_lines]
+        required = sum(heights) + line_spacing * (len(body_lines) - 1)
+        if required <= panel_inner_height or caption_font.size <= max(16, width // 32):
+            break
+        caption_font = _font(caption_font.size - 2)
+        body_lines = _wrap(draw, narration, caption_font, max_text_width)
+    heights = [draw.textbbox((0, 0), line, font=caption_font)[3] -
+               draw.textbbox((0, 0), line, font=caption_font)[1] for line in body_lines]
+    required = sum(heights) + line_spacing * max(0, len(body_lines) - 1)
+    if required > panel_inner_height:
+        while len(body_lines) > 1 and required > panel_inner_height:
+            body_lines.pop()
+            heights.pop()
+            required = sum(heights) + line_spacing * max(0, len(body_lines) - 1)
+        if body_lines:
+            body_lines[-1] = body_lines[-1].rstrip(" .,;:") + "…"
+    text_y = panel_top + max(52, (panel_bottom - panel_top - required) // 2)
+    _draw_centered(draw, body_lines, caption_font, width // 2, text_y,
+                   white, spacing=line_spacing)
 
     footer_y = height - max(92, height // 13)
-    draw.text((margin, footer_y), "IDEAS QUE PUEDES PONER A PRUEBA",
-              font=small_font, fill=muted)
+    footer = ("IDEAS TO PUT INTO PRACTICE" if script.get("language") == "en"
+              else "IDEAS QUE PUEDES PONER A PRUEBA")
+    draw.text((margin, footer_y), footer, font=small_font, fill=muted)
     bar_y = height - max(42, height // 28)
     draw.rounded_rectangle((margin, bar_y, width - margin, bar_y + 7),
                            radius=4, fill=(37, 53, 77))
