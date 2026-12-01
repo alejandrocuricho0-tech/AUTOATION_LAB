@@ -48,11 +48,12 @@ function saveWallet() {
 }
 
 function formatMoney(value, decimals = 2) {
-  if (!Number.isFinite(Number(value))) return "—";
+  if (value == null || value === "" || !Number.isFinite(Number(value))) return "—";
   return "$" + Number(value).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
 function formatPrice(value) {
+  if (value == null || value === "") return "—";
   const n = Number(value);
   if (!Number.isFinite(n)) return "—";
   const decimals = n >= 1000 ? 2 : n >= 1 ? 3 : 6;
@@ -60,7 +61,7 @@ function formatPrice(value) {
 }
 
 function formatPercent(value) {
-  if (!Number.isFinite(Number(value))) return "—";
+  if (value == null || value === "" || !Number.isFinite(Number(value))) return "—";
   return (value > 0 ? "+" : "") + Number(value).toFixed(2) + "%";
 }
 
@@ -113,14 +114,19 @@ function updateAssetHeader() {
 
 function updateTicker(ticker) {
   state.ticker = ticker;
-  state.currentPrice = Number(ticker.c);
-  $("currentPrice").textContent = formatPrice(ticker.c);
-  const change = Number(ticker.P);
+  const price = ticker.c ?? ticker.lastPrice;
+  const changeValue = ticker.P ?? ticker.priceChangePercent;
+  const high = ticker.h ?? ticker.highPrice;
+  const low = ticker.l ?? ticker.lowPrice;
+  const quoteVolume = ticker.q ?? ticker.quoteVolume;
+  state.currentPrice = Number(price);
+  $("currentPrice").textContent = formatPrice(price);
+  const change = Number(changeValue);
   $("priceChange").textContent = formatPercent(change) + " en 24 h";
   $("priceChange").className = "price-change " + (change >= 0 ? "positive" : "negative");
-  $("high24").textContent = formatPrice(ticker.h);
-  $("low24").textContent = formatPrice(ticker.l);
-  $("volume24").textContent = "$" + shortNumber(ticker.q);
+  $("high24").textContent = formatPrice(high);
+  $("low24").textContent = formatPrice(low);
+  $("volume24").textContent = "$" + shortNumber(quoteVolume);
   $("lastUpdated").textContent = new Intl.DateTimeFormat("es-EC", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date());
   checkAlerts();
   renderWallet();
@@ -244,8 +250,8 @@ function renderAnalysis() {
   $("ema50Value").textContent = formatPrice(result.ema50);
   $("atrValue").textContent = result.atrPercent == null ? "—" : result.atrPercent.toFixed(2) + "%";
   let rsiState = "Neutral";
-  if (result.rsi14 >= 70) rsiState = "Alto";
-  else if (result.rsi14 <= 30) rsiState = "Bajo";
+  if (Number.isFinite(result.rsi14) && result.rsi14 >= 70) rsiState = "Alto";
+  else if (Number.isFinite(result.rsi14) && result.rsi14 <= 30) rsiState = "Bajo";
   $("rsiState").textContent = rsiState;
   $("rsiState").className = "state-chip";
   $("rsiState").style.color = rsiState === "Alto" ? "var(--red)" : rsiState === "Bajo" ? "var(--green)" : "var(--muted)";
