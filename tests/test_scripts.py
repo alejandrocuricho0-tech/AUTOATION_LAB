@@ -1,23 +1,47 @@
 import unittest
 
-from src.script_generator import generate_bilingual
+from src.script_generator import generate_bilingual, render_markdown
 
 
 class ScriptTests(unittest.TestCase):
-    def test_generates_spanish_and_english_with_source(self):
-        facts = {
+    def setUp(self):
+        self.facts = {
             "full_name": "sample/tool",
             "description": "Automates repetitive workflows.",
             "url": "https://github.com/sample/tool",
             "stars": 120,
             "language": "Python",
             "license_spdx": "MIT",
+            "topics": ["automation", "workflow"],
+            "readme_excerpt": "# Sample Tool\n\nA toolkit for reliable workflow automation.\n\n## Install\nRun pip install sample-tool."
         }
-        scripts = generate_bilingual(facts)
-        self.assertIn("GitHub", scripts["es"]["hook"])
-        self.assertIn("open-source", scripts["en"]["hook"])
-        self.assertEqual(scripts["es"]["source_url"], facts["url"])
-        self.assertEqual(scripts["en"]["source_url"], facts["url"])
+
+    def test_generates_spanish_and_english_with_source(self):
+        scripts = generate_bilingual(self.facts)
+        self.assertIn("sample/tool", scripts["es"]["hook"])
+        self.assertIn("sample/tool", scripts["en"]["hook"])
+        self.assertEqual(scripts["es"]["source_url"], self.facts["url"])
+        self.assertEqual(scripts["en"]["source_url"], self.facts["url"])
+
+    def test_script_has_educational_value_segments_and_visual_plan(self):
+        scripts = generate_bilingual(self.facts)
+        for language in ("es", "en"):
+            self.assertTrue(scripts[language]["educational_value"])
+            self.assertEqual(len(scripts[language]["segments"]), 5)
+            self.assertGreaterEqual(len(scripts[language]["visual_plan"]), 3)
+            self.assertTrue(scripts[language]["fact_check"])
+
+    def test_unknown_license_is_not_presented_as_a_license(self):
+        facts = dict(self.facts, license_spdx="NOASSERTION")
+        script = generate_bilingual(facts)["es"]
+        self.assertIn("no muestra una licencia", script["facts"]["license_spdx"] if False else script["narration"].lower())
+
+    def test_markdown_contains_editorial_checklist(self):
+        script = generate_bilingual(self.facts)["es"]
+        markdown = render_markdown(script)
+        self.assertIn("Plan visual", markdown)
+        self.assertIn("- [ ]", markdown)
+        self.assertIn(self.facts["url"], markdown)
 
 
 if __name__ == "__main__":
