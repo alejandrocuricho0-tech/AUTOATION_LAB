@@ -12,8 +12,8 @@
     "fact_check": "La resta ventas menos costos es un ejemplo didáctico simple; los casos de prueba ayudan a encontrar errores, pero no sustituyen revisar datos y lógica."
   },
   "voices": {
-    "human": {"name": "es-EC-LuisNeural", "rate": "-3%", "pitch": "+0Hz"},
-    "robot": {"name": "es-EC-AndreaNeural", "rate": "+0%", "pitch": "+0Hz"}
+    "human": {"name": "em_alex", "speed": 1.0},
+    "robot": {"name": "ef_dora", "speed": 1.03}
   },
   "lines": [
     {"speaker": "human", "text": "Le pedí a la inteligencia artificial que revisara mi Excel. Dijo que estaba perfecto. Hasta me felicitó. Qué educada."},
