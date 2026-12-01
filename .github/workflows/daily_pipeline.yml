@@ -1,0 +1,43 @@
+name: AUTOMATION LAB - Discovery
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 13 * * 1-5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: automation-lab-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Discover repositories and generate scripts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python main.py --language both --limit 5
+
+      - name: Upload research and scripts
+        uses: actions/upload-artifact@v4
+        with:
+          name: automation-lab-content-${{ github.run_number }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
