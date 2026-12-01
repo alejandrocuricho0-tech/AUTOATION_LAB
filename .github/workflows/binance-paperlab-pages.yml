@@ -32,8 +32,13 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Run automated tests
-        run: npm test
+      - name: Run automated tests and syntax checks
+        run: |
+          npm test
+          node --check js/app.js
+          node --check js/binance.js
+          node --check js/indicators.js
+          node --check js/backtest.js
         working-directory: binance-paperlab
 
       - name: Configure GitHub Pages
