@@ -1,4 +1,5 @@
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -33,6 +34,25 @@ class VideoGeneratorTests(unittest.TestCase):
         with patch("src.video_generator.shutil.which", return_value=None):
             with self.assertRaises(RuntimeError):
                 render_video("unused.json", "unused.mp4")
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg is not installed")
+    def test_render_creates_a_real_mp4(self):
+        script = {
+            "title": "Demo project",
+            "language": "en",
+            "segments": [
+                {"section": "Hook", "seconds": "0-2", "text": "A short test scene."},
+                {"section": "Closing", "seconds": "2-4", "text": "The renderer creates an MP4."}
+            ]
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "script.json"
+            output = Path(folder) / "demo.mp4"
+            source.write_text(json.dumps(script), encoding="utf-8")
+            result = render_video(source, output, width=360, height=640, fps=5)
+            self.assertTrue(result.is_file())
+            self.assertGreater(result.stat().st_size, 1000)
+            self.assertEqual(result.suffix, ".mp4")
 
     def test_render_rejects_script_without_segments(self):
         with tempfile.TemporaryDirectory() as folder:
