@@ -1,4 +1,4 @@
-"""AUTOMATION LAB MVP: discover repositories and draft bilingual scripts."""
+"""AUTOMATION LAB: discover repositories and draft bilingual educational briefs."""
 from __future__ import annotations
 
 import argparse
@@ -9,7 +9,7 @@ from typing import Any
 
 from src.discovery import fetch_readme, repository_facts, search_repositories
 from src.scoring import score_repository
-from src.script_generator import generate_bilingual
+from src.script_generator import generate_bilingual, render_markdown
 
 
 def load_json(path: str) -> dict[str, Any]:
@@ -23,7 +23,7 @@ def write_json(path: Path, payload: Any) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Discover GitHub projects and draft bilingual scripts.")
+    parser = argparse.ArgumentParser(description="Discover GitHub projects and draft bilingual educational scripts.")
     parser.add_argument("--query", default=None, help="GitHub repository search query.")
     parser.add_argument("--limit", type=int, default=None, help="Maximum repositories per query.")
     parser.add_argument("--language", choices=("es", "en", "both"), default=None)
@@ -63,18 +63,9 @@ def main() -> int:
                 slug = name.replace("/", "__")
                 script_path = output_dir / "scripts" / language / f"{slug}.json"
                 write_json(script_path, scripts[language])
-                markdown = (
-                    f"# {scripts[language]['title']}\n\n"
-                    f"**Hook:** {scripts[language]['hook']}\n\n"
-                    f"**Context:** {scripts[language]['problem']}\n\n"
-                    f"**Narration:** {scripts[language]['body']}\n\n"
-                    f"**Closing:** {scripts[language]['closing']}\n\n"
-                    f"**Source:** {scripts[language]['source_url']}\n\n"
-                    f"> {scripts[language]['disclaimer']}\n"
-                )
                 md_path = output_dir / "scripts" / language / f"{slug}.md"
                 md_path.parent.mkdir(parents=True, exist_ok=True)
-                md_path.write_text(markdown, encoding="utf-8")
+                md_path.write_text(render_markdown(scripts[language]), encoding="utf-8")
 
     reports.sort(key=lambda x: x["score"], reverse=True)
     write_json(output_dir / "research.json", reports)
