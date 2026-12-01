@@ -29,6 +29,22 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install edge-tts
 
+      - name: Check pilot scripts and story data
+        run: |
+          python -m compileall -q pilot
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          story = json.loads(Path("pilot/story_es.json").read_text(encoding="utf-8"))
+          assert story["width"] == 720 and story["height"] == 1280
+          assert story["fps"] == 24
+          assert len(story["lines"]) >= 5
+          assert all(line["speaker"] in story["voices"] and line["text"].strip() for line in story["lines"])
+          assert "learning_objective" in story["editorial"]
+          assert "takeaway" in story["editorial"]
+          print("Pilot source and educational brief validated.")
+          PY
+
       - name: Generate natural Ecuadorian Spanish dialogue and timed captions
         run: python pilot/synthesize_voice.py
 
