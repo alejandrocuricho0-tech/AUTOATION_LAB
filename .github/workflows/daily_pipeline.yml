@@ -15,7 +15,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,15 +26,31 @@ jobs:
           python-version: "3.11"
           cache: pip
 
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Install dependencies
         run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
 
       - name: Discover repositories and generate scripts
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python main.py --language both --limit 5
 
-      - name: Upload research and scripts
+      - name: Render vertical MP4 videos
+        run: |
+          find output/scripts -type f -name '*.json' -print0 | while IFS= read -r -d '' script; do
+            language=$(basename "$(dirname "$script")")
+            name=$(basename "$script" .json)
+            python -m src.video_generator "$script" --output "output/videos/$language/$name.mp4"
+          done
+
+      - name: Upload research, scripts, and videos
         uses: actions/upload-artifact@v4
         with:
           name: automation-lab-content-${{ github.run_number }}
