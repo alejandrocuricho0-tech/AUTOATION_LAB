@@ -1,0 +1,20 @@
+{
+  "title": "La segunda opinión",
+  "language": "es",
+  "fps": 15,
+  "width": 512,
+  "height": 910,
+  "duration_seconds": 30,
+  "voice": {
+    "model": "es_MX-claude-high",
+    "model_url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx",
+    "config_url": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_MX/claude/high/es_MX-claude-high.onnx.json"
+  },
+  "lines": [
+    {"start": 0.0, "end": 4.8, "text": "Claudia, necesito que revises algo. Una inteligencia artificial acaba de decir que mi código está perfecto."},
+    {"start": 4.8, "end": 9.4, "text": "¿Y ya lo probaste? No. Solo le pedí que lo revisara."},
+    {"start": 9.4, "end": 15.0, "text": "Entonces todavía no sabes si funciona. Una respuesta convincente no es una prueba."},
+    {"start": 15.0, "end": 22.0, "text": "Pídele que explique sus cambios, ejecuta pruebas y comprueba los casos límite. Después busca una segunda opinión."},
+    {"start": 22.0, "end": 30.0, "text": "La inteligencia artificial puede ayudarte a programar. Pero verificar el resultado sigue siendo tu responsabilidad."}
+  ]
+}
