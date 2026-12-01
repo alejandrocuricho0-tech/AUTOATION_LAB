@@ -140,9 +140,9 @@ def render_video(script_path: str | Path, output_path: str | Path,
             for index, (segment, duration) in enumerate(zip(segments, durations)):
                 frame = work / f"scene_{index:03d}.png"
                 render_scene(script, segment, index, len(segments), width, height, frame)
-                listing.write(f"file '{frame.as_posix()}'\\n")
-                listing.write(f"duration {duration:.3f}\\n")
-            listing.write(f"file '{(work / f'scene_{len(segments)-1:03d}.png').as_posix()}'\\n")
+                listing.write(f"file '{frame.as_posix()}'\n")
+                listing.write(f"duration {duration:.3f}\n")
+            listing.write(f"file '{(work / f'scene_{len(segments)-1:03d}.png').as_posix()}'\n")
 
         command = [
             ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
