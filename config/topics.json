@@ -1,0 +1,10 @@
+{
+  "queries": [
+    "automation tools language:Python stars:>=50",
+    "AI agent framework language:Python stars:>=50",
+    "workflow automation language:Python stars:>=50",
+    "developer productivity automation stars:>=50"
+  ],
+  "exclude_archived": true,
+  "exclude_forks": true
+}
