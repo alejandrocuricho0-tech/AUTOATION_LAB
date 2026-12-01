@@ -13,7 +13,7 @@ def _clean(value: str) -> str:
 
 
 def _readme_signal(value: str, limit: int = 240) -> str:
-    """Extract useful README prose while filtering license and copyright boilerplate."""
+    """Extract descriptive README sentences while filtering legal boilerplate."""
     boilerplate = (
         "licensed to the apache software foundation",
         "contributor license agreement",
@@ -27,7 +27,6 @@ def _readme_signal(value: str, limit: int = 240) -> str:
         "additional information regarding copyright",
         "you may not use this file",
         "except in compliance with the license",
-        'license");',
         "license text",
         "terms and conditions for use, reproduction, and distribution",
     )
@@ -36,21 +35,24 @@ def _readme_signal(value: str, limit: int = 240) -> str:
         line = raw.strip()
         if not line or line.startswith(("#", "!", "|", "<")):
             continue
-        line = re.sub(r"^[-*+]\s+", "", line)
+        line = re.sub(r"^[-*+]\\s+", "", line)
         line = _clean(line)
-        lowered = line.lower()
         if not line or line.startswith(("http://", "https://")):
             continue
-        if any(term in lowered for term in boilerplate):
-            continue
-        candidates.append(line)
+
+        # License notices are often pasted as one long paragraph. Filter
+        # sentence-by-sentence so a useful project description after them survives.
+        for sentence in re.split(r"(?<=[.!?])\\s+", line):
+            sentence = sentence.strip()
+            lowered = sentence.lower()
+            if sentence and not any(term in lowered for term in boilerplate):
+                candidates.append(sentence)
 
     text = _clean(" ".join(candidates))
     if len(text) <= limit:
         return text
 
-    # Prefer a complete sentence; otherwise stop at a word boundary.
-    sentence = re.match(rf"^(.{{1,{limit}}}?[.!?])(?:\s|$)", text)
+    sentence = re.match(rf"^(.{{1,{limit}}}?[.!?])(?:\\s|$)", text)
     if sentence:
         return sentence.group(1)
     clipped = text[:limit]
