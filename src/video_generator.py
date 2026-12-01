@@ -125,7 +125,7 @@ def render_scene(script: dict[str, Any], segment: dict[str, Any], index: int,
                    white, spacing=max(7, width // 65))
 
     footer_y = height - max(92, height // 13)
-    draw.text((margin, footer_y), "IDEAS QUE SE PUEDES PONER A PRUEBA",
+    draw.text((margin, footer_y), "IDEAS QUE PUEDES PONER A PRUEBA",
               font=small_font, fill=muted)
     bar_y = height - max(42, height // 28)
     draw.rounded_rectangle((margin, bar_y, width - margin, bar_y + 7),
