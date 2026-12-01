@@ -13,11 +13,11 @@ Automated discovery of useful GitHub repositories and bilingual educational shor
 
 ## Video generation
 
-The daily discovery pipeline still creates basic editorial MP4 drafts. The separate **3D Pilot** workflow is the new cinematic prototype: Blender renders original low-poly characters, a staged environment, animated gestures and moving camera shots at 720x1280; FFmpeg assembles the result with timed subtitles and dialogue audio.
+The daily discovery pipeline still creates basic editorial MP4 drafts. The separate **3D Pilot** workflow is the cinematic prototype: Blender renders original low-poly characters and a staged environment at 720x1280, with animated character gestures and moving camera shots. FFmpeg assembles the final H.264 video with large two-line subtitles synchronized to the measured speech durations.
 
-The pilot uses the `edge-tts` Python package to access Edge's online neural speech service, with distinct Ecuadorian Spanish voices for the human and robot characters. This is not offline TTS: the workflow requires internet access, and the external speech service can change or rate-limit availability. Captions are timed from the generated audio durations rather than estimated narration timestamps. The first episode demonstrates a concrete spreadsheet check: 100 in sales minus 60 in costs should produce 40 in gross gain, then test a return and an empty cell. The joke is there to help the lesson stick.
+The pilot uses **Kokoro-82M** for two Spanish dialogue voices (`em_alex` and `ef_dora`). The model runs locally on the GitHub Actions runner after its weights are downloaded; there is no per-video hosted TTS API call. Kokoro's source and model are Apache-2.0. The workflow requires internet access to download dependencies and model weights on a fresh runner. The first episode has a comedy setup about an AI claiming 100% profit with zero sales, then teaches a concrete check: 100 in sales minus 60 in costs should produce 40 in gain, followed by a return and empty-cell test.
 
-To build the pilot, run the **AUTOMATION LAB - 3D Pilot** workflow from GitHub Actions. Review the actual MP4 and its audio before using it publicly. This is a 3D animated prototype, not yet a full character-animation studio; mouth/lip synchronization, custom music, and social publishing are not implemented. Human editorial review is required before publication.
+To build the pilot, run the **AUTOMATION LAB - 3D Pilot** workflow from GitHub Actions. Review the actual MP4 and listen to the audio before using it publicly. This is a 3D animated prototype, not yet a full character-animation studio; mouth/lip synchronization, custom music, and social publishing are not implemented. Human editorial review is required before publication.
 
 Run locally after installing FFmpeg and Python dependencies:
 
