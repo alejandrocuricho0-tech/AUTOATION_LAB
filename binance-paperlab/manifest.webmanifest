@@ -1,0 +1,11 @@
+{
+  "name": "Binance PaperLab",
+  "short_name": "PaperLab",
+  "description": "Panel educativo de mercado y simulación virtual.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "lang": "es"
+}
