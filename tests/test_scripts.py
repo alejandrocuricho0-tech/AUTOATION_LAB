@@ -44,6 +44,22 @@ class ScriptTests(unittest.TestCase):
         self.assertIn("- [ ]", markdown)
         self.assertIn(self.facts["url"], markdown)
 
+    def test_filters_apache_license_continuation_lines(self):
+        facts = dict(
+            self.facts,
+            readme_excerpt=(
+                "Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements. "
+                "See the NOTICE file distributed with this work for additional information regarding copyright ownership. "
+                "The ASF licenses this file to you under the Apache License, Version 2.0 (the License); "
+                "you may not use this file except in compliance with the License. "
+                "Apache Airflow is a platform to programmatically author, schedule, and monitor workflows."
+            )
+        )
+        script = generate_bilingual(facts)["es"]
+        self.assertNotIn("distributed with this work", script["context"])
+        self.assertNotIn("you may not use this file", script["context"])
+        self.assertIn("Apache Airflow is a platform", script["context"])
+
     def test_missing_description_does_not_invent_project_purpose(self):
         facts = dict(self.facts, description="", readme_excerpt="")
         script = generate_bilingual(facts)["es"]
