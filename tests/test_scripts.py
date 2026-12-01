@@ -50,6 +50,20 @@ class ScriptTests(unittest.TestCase):
         self.assertIn("no permite resumir", script["context"])
         self.assertIn("No implica que el código", script["disclaimer"])
 
+    def test_readme_license_boilerplate_is_filtered_and_excerpt_is_not_cut_midword(self):
+        facts = dict(
+            self.facts,
+            readme_excerpt=(
+                "# Apache Airflow\n\n"
+                "Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements. "
+                "See the NOTICE file distributed with this work for additional information regarding copyright ownership.\n\n"
+                "Apache Airflow is a platform to programmatically author, schedule, and monitor workflows."
+            )
+        )
+        script = generate_bilingual(facts)["es"]
+        self.assertNotIn("Licensed to the Apache Software Foundation", script["context"])
+        self.assertIn("Apache Airflow is a platform", script["context"])
+        self.assertFalse(script["context"].endswith("un"))
 
 if __name__ == "__main__":
     unittest.main()
