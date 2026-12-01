@@ -1,0 +1,19 @@
+{
+  "github_api_base": "https://api.github.com",
+  "default_language": "both",
+  "default_limit": 5,
+  "minimum_stars": 10,
+  "max_readme_chars": 12000,
+  "output_directory": "output",
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "target_seconds": 55,
+    "fps": 30
+  },
+  "safety": {
+    "execute_discovered_code": false,
+    "auto_publish": false,
+    "require_editorial_review": true
+  }
+}
